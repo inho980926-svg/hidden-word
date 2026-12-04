@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE JANGNAE'S PLAN - 히든 워드 (멀티플레이어)</title>
+  <!-- Firebase Realtime Database SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg-dark: #111018;
+      --bg-card: #1b1a26;
+      --bg-card-hover: #252334;
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --purple-main: #7c3aed;
+      --purple-bright: #9333ea;
+      --purple-deep: #2a1946;
+      --slate-light: #e2e0ec;
+      --gold: #f59e0b;
+      --emerald: #10b981;
+      --red: #ef4444;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 20%, #1f1b2e 0%, #0d0c13 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ================= 1. 내장 SVG 포스터 인트로 ================= */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: radial-gradient(circle at center, #141920 0%, #05070a 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      transition: opacity 0.5s ease;
+    }
+
+    #intro-screen.fade-out { opacity: 0; pointer-events: none; }
+
+    .poster-frame {
+      position: relative;
+      width: min(92vw, 88vh, 640px);
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9), 0 0 45px rgba(0, 229, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0c1014;
+    }
+
+    .poster-svg { width: 100%; height: 100%; display: block; }
+
+    .poster-start-bar {
+      position: absolute;
+      bottom: 22px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      padding: 0 20px;
+      z-index: 5;
+    }
+
+    .poster-start-btn {
+      background: rgba(6, 24, 34, 0.88);
+      color: #a5f3fc;
+      font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      padding: 11px 28px;
+      border: 2px solid #22d3ee;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.45), inset 0 0 12px rgba(34, 211, 238, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .poster-start-btn:hover {
+      background: #0891b2;
+      color: #ffffff;
+      transform: scale(1.05);
+    }
+
+    .poster-sub-caption {
+      font-size: clamp(0.65rem, 1.4vw, 0.8rem);
+      font-weight: 700;
+      color: #67e8f9;
+      letter-spacing: 1px;
+      line-height: 1.35;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    /* ================= 공통 버튼 & 입력창 ================= */
+    .btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: var(--bg-card-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-purple { background: var(--purple-main); border-color: var(--purple-main); color: #fff; }
+    .btn-purple:hover { background: var(--purple-bright); }
+    .btn-gold { background: var(--gold); border-color: var(--gold); color: #111827; }
+    .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #052e16; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+    input[type="text"], input[type="password"], select {
+      background: #14131c;
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.96rem;
+    }
+
+    input:focus { outline: none; border-color: var(--purple-bright); }
+
+    /* ================= 2. 초기 입장 / 방 생성 화면 ================= */
+    #entry-screen {
+      max-width: 520px;
+      width: 92%;
+      margin: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .entry-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #121119;
+      padding: 5px;
+      border-radius: 11px;
+    }
+
+    .entry-tab {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .entry-tab.active {
+      background: var(--purple-main);
+      color: #fff;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-group label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* ================= 3. 대기실(로비) 화면 ================= */
+    #lobby-screen {
+      max-width: 1020px;
+      width: 94%;
+      margin: 24px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .lobby-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .room-code-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+
+    .room-code-digits {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #e9d5ff;
+    }
+
+    .lobby-main-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .lobby-main-grid.student-view {
+      grid-template-columns: 1fr;
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 780px) {
+      .lobby-main-grid { grid-template-columns: 1fr; }
+    }
+
+    .lobby-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+
+    .lobby-count {
+      font-size: 1.65rem;
+      font-weight: 900;
+    }
+
+    .lobby-count span { color: var(--text-muted); font-weight: 700; }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .slots-grid { grid-template-columns: 1fr; }
+    }
+
+    .player-slot {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 15px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 62px;
+      position: relative;
+    }
+
+    .player-slot.me {
+      border: 2px solid var(--purple-bright);
+      box-shadow: 0 0 18px rgba(147, 51, 234, 0.25);
+    }
+
+    .player-slot.empty {
+      background: rgba(27, 26, 38, 0.45);
+      border-style: dashed;
+      color: var(--text-muted);
+    }
+
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.02rem;
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .badge-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-sub);
+    }
+
+    .badge-pill.host { background: rgba(124, 58, 237, 0.35); color: #e9d5ff; }
+
+    .qr-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      width: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .qr-card { width: 100%; }
+    }
+
+    .qr-card img {
+      width: 185px;
+      height: 185px;
+      border-radius: 10px;
+      background: #fff;
+      padding: 8px;
+    }
+
+    .emoji-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
