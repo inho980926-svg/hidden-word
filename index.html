@@ -13,8 +13,12 @@
       --bg-board: #1e1b24;
       --border-line: rgba(255, 255, 255, 0.1);
       --purple: #7c3aed;
+      --purple-bar: #3d3178;
+      --purple-card: #3b2d71;
+      --purple-card-border: #6d5cae;
       --purple-light: #a78bfa;
-      --crimson: #dc2626;
+      --crimson: #b91c1c;
+      --crimson-bright: #dc2626;
       --gold: #f59e0b;
       --emerald: #10b981;
       --text-main: #f3f4f6;
@@ -75,7 +79,6 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 14px;
     }
 
     .poster-start-btn {
@@ -102,14 +105,15 @@
       font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: all 0.15s;
     }
 
     .btn:hover { background: #2f2a3a; }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-purple { background: var(--purple); border-color: var(--purple); color: #fff; }
     .btn-purple:hover { background: #6d28d9; }
-    .btn-crimson { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+    .btn-crimson { background: var(--crimson); border-color: #ef4444; color: #fff; }
+    .btn-crimson:hover { background: var(--crimson-bright); }
     .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #052e16; }
 
     input[type="text"], input[type="password"], select {
@@ -256,7 +260,7 @@
       100% { opacity: 0; transform: translateY(-30px); }
     }
 
-    /* ================= 4. 게임 화면 (레퍼런스 3단 미니멀 레이아웃) ================= */
+    /* ================= 4. 게임 화면 (3단 미니멀 레이아웃) ================= */
     #game-screen {
       height: 100vh;
       max-height: 100vh;
@@ -265,7 +269,6 @@
       background: #100e13;
     }
 
-    /* 최상단 얇은 바 */
     .minimal-topbar {
       height: 44px;
       padding: 0 20px;
@@ -301,11 +304,10 @@
 
     .text-link-btn:hover { color: #fff; }
 
-    /* 3단 메인 그리드: 좌측(모둠목록) | 중앙(유사도 보드) | 우측(정보 및 입력) */
     .arena-layout {
       flex: 1;
       display: grid;
-      grid-template-columns: 240px 1fr 290px;
+      grid-template-columns: 235px 1fr 285px;
       gap: 14px;
       padding: 14px 18px;
       overflow: hidden;
@@ -316,7 +318,7 @@
       .arena-layout { grid-template-columns: 1fr; overflow: visible; }
     }
 
-    /* 좌측: 모둠 점수 및 출제자 표시 + 교사용 -/+ 버튼 */
+    /* 좌측: 모둠 목록 & 교사용 -/+ 버튼 */
     .left-roster {
       background: var(--bg-panel);
       border: 1px solid var(--border-line);
@@ -384,10 +386,7 @@
       color: #f9fafb;
     }
 
-    .host-score-btns {
-      display: flex;
-      gap: 4px;
-    }
+    .host-score-btns { display: flex; gap: 4px; }
 
     .mini-adj-btn {
       width: 24px;
@@ -404,12 +403,9 @@
       justify-content: center;
     }
 
-    .mini-adj-btn:hover {
-      background: var(--purple);
-      color: #fff;
-    }
+    .mini-adj-btn:hover { background: var(--purple); color: #fff; }
 
-    /* 중앙: 유사도 보드 (레퍼런스 중앙 차트 스타일) */
+    /* 중앙 보드 */
     .center-board {
       background: var(--bg-board);
       border: 1px solid var(--border-line);
@@ -417,6 +413,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
     }
 
     .board-head {
@@ -428,23 +425,140 @@
       font-size: 0.9rem;
       font-weight: 800;
       color: #d1d5db;
+      flex-shrink: 0;
     }
 
+    /* ================= 중앙 봉투 단어 선택 UI ================= */
+    .envelope-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      gap: 14px;
+      background: radial-gradient(circle at center, #262231 0%, #191620 100%);
+    }
+
+    .envelope-caption {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      letter-spacing: 1px;
+    }
+
+    .envelope-pocket {
+      position: relative;
+      width: min(100%, 440px);
+      padding: 18px 16px 22px;
+      background: linear-gradient(180deg, #16131f 0%, #1f1a2d 100%);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      border-radius: 8px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .envelope-pocket::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 54%;
+      background: linear-gradient(180deg, rgba(24, 20, 36, 0.45) 0%, rgba(15, 13, 24, 0.92) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 0 0 8px 8px;
+      pointer-events: none;
+    }
+
+    .env-cards-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .word-card {
+      width: 124px;
+      height: 82px;
+      background: linear-gradient(145deg, #43347d, #312561);
+      border: 2px solid var(--purple-card-border);
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.08), 0 8px 18px rgba(0, 0, 0, 0.45);
+      border-radius: 6px;
+      color: #f8fafc;
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      user-select: none;
+    }
+
+    @media (max-width: 500px) {
+      .word-card { width: 96px; height: 72px; font-size: 1.05rem; }
+    }
+
+    .word-card.selectable:hover {
+      transform: translateY(-5px);
+      border-color: #c4b5fd;
+    }
+
+    .word-card.selected {
+      transform: translateY(-8px) scale(1.04);
+      border-color: #fde047;
+      background: linear-gradient(145deg, #5b46a8, #423182);
+      box-shadow: inset 0 0 0 2px rgba(253, 224, 71, 0.4), 0 0 24px rgba(253, 224, 71, 0.45);
+    }
+
+    .word-card.sealed {
+      cursor: default;
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 1.4rem;
+    }
+
+    .envelope-footer-status {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ================= 중앙 유사도 보드 (상단 2열 컴팩트 그리드 + 하단 정답 입력창 공존) ================= */
     .board-scale-body {
       flex: 1;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       overflow-y: auto;
     }
 
-    /* 99.9 ~ 95.0 상단 컷오프 구역 */
-    .cutoff-zone {
-      background: rgba(124, 58, 237, 0.14);
-      border-bottom: 1px dashed rgba(220, 38, 38, 0.7);
-      padding: 10px 14px;
-      min-height: 92px;
+    .hints-upper-area {
       display: flex;
-      gap: 12px;
+      flex-direction: column;
+    }
+
+    .cutoff-zone {
+      background: rgba(124, 58, 237, 0.12);
+      border-bottom: 1px dashed rgba(220, 38, 38, 0.65);
+      padding: 10px 14px;
+      min-height: 54px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .normal-zone {
+      padding: 10px 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
     }
 
     .scale-axis {
@@ -452,62 +566,93 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      font-size: 0.72rem;
+      gap: 10px;
+      font-size: 0.7rem;
       font-weight: 700;
       color: var(--text-dim);
       text-align: right;
       flex-shrink: 0;
       user-select: none;
+      padding-top: 2px;
     }
 
-    .zone-items {
+    .zone-grid {
       flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
     }
 
-    /* 95.0 이상 빨간 가로 바 (레퍼런스 '1 지구 99.7' 스타일) */
+    @media (max-width: 600px) {
+      .zone-grid { grid-template-columns: 1fr; }
+    }
+
     .sim-bar-high {
-      background: linear-gradient(90deg, #b91c1c, #dc2626);
+      background: linear-gradient(90deg, #991b1b, #dc2626);
+      border: 1px solid rgba(252, 165, 165, 0.35);
       color: #fff;
-      padding: 8px 14px;
-      border-radius: 5px;
+      padding: 7px 12px;
+      border-radius: 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 800;
-      font-size: 0.95rem;
-      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.35);
+      font-size: 0.9rem;
       animation: fadeSlide 0.2s ease-out;
     }
 
-    /* 94.9 ~ 0.0 일반 구역 */
-    .normal-zone {
-      flex: 1;
-      padding: 12px 14px;
-      display: flex;
-      gap: 12px;
-      min-height: 240px;
-    }
-
     .sim-bar-normal {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #e5e7eb;
-      padding: 8px 14px;
-      border-radius: 5px;
+      background: linear-gradient(90deg, #322763, #433482);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      color: #f3f4f6;
+      padding: 7px 12px;
+      border-radius: 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       animation: fadeSlide 0.2s ease-out;
     }
 
     @keyframes fadeSlide {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 중앙 중·하단부 정답 입력 패널 */
+    .inline-guess-dock {
+      margin: auto auto 22px auto;
+      width: min(92%, 460px);
+      background: rgba(18, 16, 25, 0.94);
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .inline-guess-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .inline-guess-input {
+      flex: 1;
+      padding: 12px 14px !important;
+      font-size: 1.15rem !important;
+      font-weight: 800;
+      text-align: center;
+      background: #231f2e !important;
+      border: 2px solid rgba(167, 139, 250, 0.5) !important;
+      border-radius: 9px !important;
+    }
+
+    .inline-guess-input:focus {
+      border-color: #fde047 !important;
     }
 
     .board-foot {
@@ -518,9 +663,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-shrink: 0;
     }
 
-    /* 우측: 상태 요약 카드 + 역할별 입력 영역 */
+    /* 우측 사이드바 */
     .right-sidebar {
       display: flex;
       flex-direction: column;
@@ -583,7 +729,6 @@
       padding-top: 10px;
     }
 
-    /* 우측 하단 입력/제어 영역 */
     .right-action-box {
       background: var(--bg-panel);
       border: 1px solid var(--border-line);
@@ -594,34 +739,8 @@
       gap: 10px;
     }
 
-    .env-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .env-choice-btn {
-      background: #252130;
-      border: 1px solid var(--border-line);
-      color: #fff;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-weight: 800;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .env-choice-btn:hover { border-color: var(--purple-light); }
-
-    .input-submit-row {
-      display: flex;
-      gap: 6px;
-    }
-
-    .input-submit-row input {
-      flex: 1;
-      min-width: 0;
-    }
+    .input-submit-row { display: flex; gap: 6px; }
+    .input-submit-row input { flex: 1; min-width: 0; }
 
     .judge-list {
       display: flex;
@@ -840,9 +959,8 @@
     </div>
   </section>
 
-  <!-- 4. 게임 화면 (레퍼런스 3단 미니멀 레이아웃) -->
+  <!-- 4. 게임 화면 (3단 미니멀 레이아웃) -->
   <section id="game-screen" class="hidden">
-    <!-- 상단 얇은 바 -->
     <header class="minimal-topbar">
       <div class="minimal-topbar-title">히든 워드</div>
       <div class="minimal-topbar-links">
@@ -852,45 +970,14 @@
       </div>
     </header>
 
-    <!-- 3단 본문 -->
     <div class="arena-layout">
-      <!-- 좌측: 모둠 목록 & 교사용 -/+ 점수 버튼 -->
+      <!-- 좌측: 모둠 목록 & 교사용 -/+ 버튼 -->
       <aside class="left-roster" id="left-roster"></aside>
 
-      <!-- 중앙: 유사도 보드 -->
-      <main class="center-board">
-        <div class="board-head">
-          <span id="board-setter-title">출제 -</span>
-          <span id="board-attempt-reward" style="color: var(--text-sub);">1차 · 1점</span>
-        </div>
+      <!-- 중앙: 봉투 선택 / 유사도 보드 + 중·하단 정답 입력창 -->
+      <main class="center-board" id="center-board-container"></main>
 
-        <div class="board-scale-body">
-          <!-- 상단 95.0 ~ 99.9% 구역 -->
-          <div class="cutoff-zone">
-            <div class="scale-axis">
-              <span>99.9</span>
-              <span>95.0</span>
-            </div>
-            <div class="zone-items" id="board-high-list"></div>
-          </div>
-
-          <!-- 하단 94.9 ~ 0.0% 구역 -->
-          <div class="normal-zone">
-            <div class="scale-axis">
-              <span>94.9</span>
-              <span>0.0</span>
-            </div>
-            <div class="zone-items" id="board-low-list"></div>
-          </div>
-        </div>
-
-        <div class="board-foot">
-          <span id="board-history-note">힌트 0 / 10개</span>
-          <span id="board-round-note">1라운드</span>
-        </div>
-      </main>
-
-      <!-- 우측: 제시어/타이머 카드 + 역할별 하단 입력창 -->
+      <!-- 우측: 상태 요약 카드 + 역할별 보조 제어 영역 -->
       <aside class="right-sidebar">
         <div class="status-card">
           <div class="secret-timer-row">
@@ -944,8 +1031,9 @@
         <button class="btn" style="padding: 4px 9px;" onclick="closeModal('rules-modal')">✕</button>
       </div>
       <ul style="display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; color: var(--text-sub); line-height: 1.5; padding-left: 16px;">
-        <li>출제 모둠은 5개 봉투 중 1개의 히든 워드를 고릅니다.</li>
+        <li>출제 모둠은 봉투의 5장 카드 중 1개의 히든 워드를 고릅니다.</li>
         <li>2분 동안 최대 10개의 힌트를 입력하며, 유사도 <strong>95.0% 이상</strong>이 나오면 힌트가 즉시 종료됩니다.</li>
+        <li>시간 내에 95.0% 이상을 못 넘기면 페널티로 <strong>95% 이상 핵심 연관어</strong>가 자동 공개됩니다.</li>
         <li>맞힌 모둠은 +1점(2라운드 +2점)을 얻고, 전원 오답 시 출제 모둠이 차수별 방어 점수(1/2/3점)를 얻습니다.</li>
       </ul>
     </div>
@@ -999,8 +1087,10 @@
       roomData: null,
       hostSecretVisible: false,
       hostJudgeSet: new Set(),
+      selectedEnvIndex: null,
       localTimerInterval: null,
-      processingPendingId: null
+      processingPendingId: null,
+      penaltyLockKey: null
     };
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -1076,7 +1166,6 @@
         attempt: 1,
         phase: 'select_word',
         envelopes: pickFiveWords(),
-        envelopesRevealed: false,
         secretWord: null,
         hints: [],
         pendingHint: null,
@@ -1144,7 +1233,12 @@
           location.reload();
           return;
         }
+        const prevPhase = app.roomData ? app.roomData.phase : null;
         app.roomData = snap.val();
+
+        if (prevPhase !== app.roomData.phase) {
+          app.selectedEnvIndex = null;
+        }
 
         if (app.isHost && app.roomData.pendingHint && app.roomData.pendingHint.id !== app.processingPendingId) {
           processPendingHintAsHost(app.roomData.pendingHint);
@@ -1234,13 +1328,13 @@
         alert('최소 2개 모둠 이상 입장해야 시작할 수 있습니다.');
         return;
       }
+      app.penaltyLockKey = null;
       app.dbRef.update({
         status: 'playing',
         setterIndex: 0,
         attempt: 1,
         phase: 'select_word',
         envelopes: pickFiveWords(),
-        envelopesRevealed: false,
         secretWord: null,
         hints: [],
         pendingHint: null,
@@ -1250,7 +1344,7 @@
       });
     }
 
-    // ================= 게임 화면 (3단 미니멀 레이아웃) 렌더링 =================
+    // ================= 게임 화면 렌더링 =================
     function renderGame() {
       const d = app.roomData;
       const teams = getSortedTeams();
@@ -1290,38 +1384,17 @@
         rosterEl.appendChild(item);
       });
 
-      // 2. 중앙: 유사도 보드 (99.9 ~ 95.0 빨간 바 / 94.9 ~ 0.0 일반 바)
-      document.getElementById('board-setter-title').textContent = `출제 ${setterTeam ? setterTeam.name : '-'}`;
-      document.getElementById('board-attempt-reward').textContent = `${d.attempt}차 · ${d.attempt * d.roundMultiplier}점`;
-
       const hintsArr = d.hints ? Object.values(d.hints) : [];
       const currentHints = hintsArr.filter(h => h.attempt === d.attempt);
-      const highList = document.getElementById('board-high-list');
-      const lowList = document.getElementById('board-low-list');
-      highList.innerHTML = '';
-      lowList.innerHTML = '';
-
-      // 유사도 높은 순 정렬 표시
-      const sortedCurrent = [...currentHints].sort((a, b) => b.score - a.score);
-      sortedCurrent.forEach((h, idx) => {
-        const isHigh = h.score >= 95.0 || h.isAutoReveal;
-        const row = document.createElement('div');
-        row.className = isHigh ? 'sim-bar-high' : 'sim-bar-normal';
-        row.innerHTML = `
-          <span>${idx + 1} &nbsp;${h.word}</span>
-          <span>${h.score.toFixed(1)}</span>
-        `;
-        (isHigh ? highList : lowList).appendChild(row);
-      });
-
       const nonAutoCount = currentHints.filter(h => !h.isAutoReveal).length;
-      document.getElementById('board-history-note').textContent = d.lastNote || `힌트 ${nonAutoCount} / 10`;
-      document.getElementById('board-round-note').textContent = `${d.roundMultiplier}라운드`;
+
+      // 2. 중앙 보드 렌더링
+      renderCenterBoard(d, setterTeam, amISetter, currentHints, nonAutoCount);
 
       // 3. 우측 상단 상태 카드
       const secretValEl = document.getElementById('secret-box-val');
       if (!d.secretWord) {
-        secretValEl.textContent = '?';
+        secretValEl.textContent = d.phase === 'select_word' && amISetter ? '고르는 중' : '?';
       } else if (amISetter || d.phase === 'round_end' || (app.isHost && app.hostSecretVisible)) {
         secretValEl.textContent = d.secretWord.word;
       } else {
@@ -1330,16 +1403,20 @@
 
       const roleBadge = document.getElementById('right-role-badge');
       if (app.isHost) roleBadge.textContent = '진행자';
-      else if (amISetter) roleBadge.textContent = '출제 차례';
+      else if (amISetter) roleBadge.textContent = d.phase === 'select_word' ? '출제 모드 · 고르기' : '출제 차례';
       else roleBadge.textContent = '맞히는 차례';
 
       const statusDesc = document.getElementById('right-status-desc');
       if (d.phase === 'select_word') {
-        statusDesc.textContent = `${setterTeam.name} 님이 제시어를 고르는 중`;
+        statusDesc.textContent = amISetter
+          ? '봉투에서 히든 워드를 고르십시오.'
+          : `${setterTeam.name} 님이 제시어를 고르는 중`;
       } else if (d.phase === 'hinting') {
-        statusDesc.textContent = d.cutoffTriggered
-          ? '95.0% 이상 등장! 힌트 종료'
-          : `${setterTeam.name} 님이 힌트를 입력하는 중`;
+        if (d.cutoffTriggered) {
+          statusDesc.textContent = d.lastNote || '95.0% 이상 등장! 힌트 종료';
+        } else {
+          statusDesc.textContent = `${setterTeam.name} 님이 힌트를 입력하는 중`;
+        }
       } else if (d.phase === 'judging') {
         statusDesc.textContent = '각 모둠이 최종 정답을 제출하는 중';
       } else {
@@ -1350,24 +1427,142 @@
       renderRightActionBox(d, setterTeam, amISetter, nonAutoCount);
     }
 
-    // 우측 하단 역할별 미니멀 입력/제어 영역
+    // 중앙 보드: [봉투 선택] 또는 [상단 힌트 보드 + 중·하단 정답 입력창]
+    function renderCenterBoard(d, setterTeam, amISetter, currentHints, nonAutoCount) {
+      const container = document.getElementById('center-board-container');
+
+      if (d.phase === 'select_word') {
+        const envs = d.envelopes || [];
+        const topRow = envs.slice(0, 3);
+        const bottomRow = envs.slice(3, 5);
+
+        const renderCard = (item, idx) => {
+          if (amISetter) {
+            const isSel = app.selectedEnvIndex === idx;
+            return `<div class="word-card selectable ${isSel ? 'selected' : ''}" onclick="selectEnvelopeCard(${idx})">${item.word}</div>`;
+          }
+          return `<div class="word-card sealed">?</div>`;
+        };
+
+        container.innerHTML = `
+          <div class="board-head">
+            <span>출제 ${setterTeam ? setterTeam.name : '-'}</span>
+            <span style="color: var(--text-sub);">${d.roundMultiplier}라운드</span>
+          </div>
+          <div class="envelope-stage">
+            <div class="envelope-caption">봉투</div>
+            <div class="envelope-pocket">
+              <div class="env-cards-row">
+                ${topRow.map((item, i) => renderCard(item, i)).join('')}
+              </div>
+              <div class="env-cards-row">
+                ${bottomRow.map((item, i) => renderCard(item, i + 3)).join('')}
+              </div>
+            </div>
+            <div class="envelope-footer-status">
+              ${amISetter
+                ? (app.selectedEnvIndex !== null
+                    ? `선택된 단어: <strong style="color:#fde047;">${envs[app.selectedEnvIndex].word}</strong>`
+                    : '◻ 카드를 눌러 선택하세요')
+                : `⏳ ${setterTeam.name} 모둠이 히든 워드를 고르는 중...`}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const sortedCurrent = [...currentHints].sort((a, b) => b.score - a.score);
+      const highItems = sortedCurrent.filter(h => h.score >= 95.0 || h.isAutoReveal);
+      const lowItems = sortedCurrent.filter(h => !(h.score >= 95.0 || h.isAutoReveal));
+
+      const showCenterGuessBox = d.phase === 'judging' && !app.isHost && !amISetter;
+      const mySub = showCenterGuessBox && d.submissions ? d.submissions[app.myId] : null;
+      const existingInput = document.getElementById('center-guess-input');
+      const prevVal = existingInput ? existingInput.value : (mySub ? mySub.answer : '');
+
+      container.innerHTML = `
+        <div class="board-head">
+          <span>출제 ${setterTeam ? setterTeam.name : '-'}</span>
+          <span style="color: var(--text-sub);">${d.attempt}차 · ${d.attempt * d.roundMultiplier}점</span>
+        </div>
+
+        <div class="board-scale-body">
+          <div class="hints-upper-area">
+            <div class="cutoff-zone">
+              <div class="scale-axis">
+                <span>99.9</span>
+                <span>95.0</span>
+              </div>
+              <div class="zone-grid">
+                ${highItems.map((h, i) => `
+                  <div class="sim-bar-high">
+                    <span>${h.isAutoReveal ? '⚡ ' : (i + 1) + ' \u00A0'}${h.word}</span>
+                    <span>${h.score.toFixed(1)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="normal-zone">
+              <div class="scale-axis">
+                <span>94.9</span>
+                <span>0.0</span>
+              </div>
+              <div class="zone-grid">
+                ${lowItems.map((h, i) => `
+                  <div class="sim-bar-normal">
+                    <span>${highItems.length + i + 1} &nbsp;${h.word}</span>
+                    <span>${h.score.toFixed(1)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          ${showCenterGuessBox ? `
+            <div class="inline-guess-dock">
+              <div style="font-size:0.86rem; font-weight:800; color:var(--purple-light);">
+                ✍️ 위 힌트를 보고 히든 워드 정답을 입력하세요
+              </div>
+              <div class="inline-guess-row">
+                <input
+                  type="text"
+                  id="center-guess-input"
+                  class="inline-guess-input"
+                  value="${prevVal}"
+                  placeholder="정답 입력"
+                  onkeydown="if(event.key==='Enter') submitCenterGuessAnswer()"
+                />
+                <button class="btn btn-emerald" style="padding:0 20px; font-size:0.98rem;" onclick="submitCenterGuessAnswer()">
+                  ${mySub ? '수정 제출' : '정답 제출'}
+                </button>
+              </div>
+              ${mySub ? `<div style="font-size:0.82rem; color:#6ee7b7; font-weight:700;">제출 완료: <strong>${mySub.answer}</strong></div>` : ''}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="board-foot">
+          <span>${d.lastNote || `힌트 ${nonAutoCount} / 10`}</span>
+          <span>${d.roundMultiplier}라운드</span>
+        </div>
+      `;
+    }
+
+    // 우측 하단 역할별 보조 제어 영역
     function renderRightActionBox(d, setterTeam, amISetter, nonAutoCount) {
       const box = document.getElementById('right-action-box');
       box.innerHTML = '';
 
-      // PHASE 1: 제시어 선택
       if (d.phase === 'select_word') {
         if (amISetter) {
-          const envs = d.envelopes || [];
           box.innerHTML = `
-            <div style="font-size:0.82rem; font-weight:700; color:var(--text-sub);">제시어 1개를 선택하세요</div>
-            <div class="env-list">
-              ${envs.map((item, i) => `
-                <button class="env-choice-btn" onclick="${d.envelopesRevealed ? `setterPickWord(${i})` : `setterRevealEnvelopes()`}">
-                  ${d.envelopesRevealed ? item.word : `봉투 ${i + 1} 열기`}
-                </button>
-              `).join('')}
+            <div style="font-size:0.84rem; color:var(--text-sub); line-height:1.45;">
+              카드를 눌러 고르고 <strong>[고르기]</strong>로 정합니다.
             </div>
+            <button class="btn btn-crimson" style="padding:13px; font-size:1rem;" ${app.selectedEnvIndex === null ? 'disabled' : ''} onclick="confirmSetterWord()">
+              고르기
+            </button>
           `;
         } else if (app.isHost) {
           box.innerHTML = `
@@ -1380,12 +1575,11 @@
         return;
       }
 
-      // PHASE 2: 힌트 입력
       if (d.phase === 'hinting') {
         const isPending = Boolean(d.pendingHint);
         if (amISetter) {
           if (d.cutoffTriggered) {
-            box.innerHTML = `<div style="font-size:0.85rem; color:#fca5a5; font-weight:700;">95.0% 이상 도달로 힌트가 마감되었습니다.</div>`;
+            box.innerHTML = `<div style="font-size:0.85rem; color:#fca5a5; font-weight:700;">95.0% 이상 등장으로 힌트 입력이 종료되었습니다.</div>`;
           } else {
             box.innerHTML = `
               <div style="font-size:0.8rem; color:var(--text-sub);">힌트 단어 입력 (${nonAutoCount}/10)</div>
@@ -1398,7 +1592,7 @@
         } else if (app.isHost) {
           box.innerHTML = `
             <button class="btn" onclick="hostToggleTimer()">${d.timerEndAt ? '⏸ 타이머 정지' : '▶ 타이머 시작'}</button>
-            ${nonAutoCount >= 10 && !d.cutoffTriggered ? `<button class="btn btn-crimson" onclick="hostTriggerAutoReveal()">자동 공개 발동</button>` : ''}
+            ${nonAutoCount >= 10 && !d.cutoffTriggered ? `<button class="btn btn-crimson" onclick="hostTriggerAutoReveal(false)">자동 공개 발동</button>` : ''}
             <button class="btn btn-purple" onclick="hostGoToJudging()">정답 제출·채점으로 →</button>
           `;
         } else {
@@ -1407,17 +1601,14 @@
         return;
       }
 
-      // PHASE 3: 정답 제출 및 교사 채점
       if (d.phase === 'judging') {
         if (amISetter) {
-          box.innerHTML = `<div style="font-size:0.84rem; color:var(--text-sub); text-align:center;">다른 모둠들이 정답을 내고 있습니다.</div>`;
+          box.innerHTML = `<div style="font-size:0.84rem; color:var(--text-sub); text-align:center;">다른 모둠들이 정답을 입력하고 있습니다.</div>`;
         } else if (!app.isHost) {
           const mySub = d.submissions && d.submissions[app.myId];
           box.innerHTML = `
-            <div style="font-size:0.8rem; color:var(--text-sub);">최종 정답 입력</div>
-            <div class="input-submit-row">
-              <input type="text" id="guess-answer-input" value="${mySub ? mySub.answer : ''}" placeholder="정답 입력" onkeydown="if(event.key==='Enter') submitGuessAnswer()" />
-              <button class="btn btn-emerald" onclick="submitGuessAnswer()">내기</button>
+            <div style="font-size:0.84rem; color:${mySub ? '#6ee7b7' : 'var(--text-sub)'}; text-align:center; font-weight:700;">
+              ${mySub ? `제출됨: ${mySub.answer}` : '중앙 하단 칸에 정답을 적으세요.'}
             </div>
           `;
         } else {
@@ -1445,7 +1636,6 @@
         return;
       }
 
-      // PHASE 4: 라운드 종료
       if (d.phase === 'round_end') {
         box.innerHTML = `
           <div style="font-size:0.9rem; font-weight:800; color:#fde047; text-align:center;">정답: ${d.secretWord.word}</div>
@@ -1454,7 +1644,34 @@
       }
     }
 
-    // ================= 교사 점수 수동 조정 (- / +) =================
+    function selectEnvelopeCard(idx) {
+      app.selectedEnvIndex = idx;
+      renderGame();
+    }
+
+    function confirmSetterWord() {
+      if (app.selectedEnvIndex === null) return;
+      const picked = app.roomData.envelopes[app.selectedEnvIndex];
+      app.selectedEnvIndex = null;
+      app.dbRef.update({
+        secretWord: picked,
+        phase: 'hinting',
+        timerEndAt: Date.now() + 120 * 1000,
+        timerRemaining: 120
+      });
+    }
+
+    function submitCenterGuessAnswer() {
+      const input = document.getElementById('center-guess-input');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) {
+        alert('정답 단어를 입력해주세요.');
+        return;
+      }
+      app.dbRef.child(`submissions/${app.myId}`).set({ answer: val, ts: Date.now() });
+    }
+
     async function hostAdjustScore(teamId, delta) {
       if (!app.isHost || !app.roomData || !app.roomData.teams[teamId]) return;
       const cur = app.roomData.teams[teamId].score || 0;
@@ -1466,20 +1683,6 @@
       if (!app.isHost || !app.roomData || !app.roomData.secretWord) return;
       app.hostSecretVisible = !app.hostSecretVisible;
       renderGame();
-    }
-
-    function setterRevealEnvelopes() {
-      app.dbRef.update({ envelopesRevealed: true });
-    }
-
-    function setterPickWord(idx) {
-      const picked = app.roomData.envelopes[idx];
-      app.dbRef.update({
-        secretWord: picked,
-        phase: 'hinting',
-        timerEndAt: Date.now() + 120 * 1000,
-        timerRemaining: 120
-      });
     }
 
     function hostCustomWord() {
@@ -1530,7 +1733,7 @@
         updates.cutoffTriggered = true;
         updates.timerEndAt = null;
       }
-      if (result.autoWord && !d.secretWord.auto) {
+      if (result.autoWord && result.autoWord !== d.secretWord.word && !d.secretWord.auto) {
         updates['secretWord/auto'] = result.autoWord;
       }
 
@@ -1540,13 +1743,14 @@
 
     async function calculateSimilarity(secretObj, hintWord) {
       const cleanHint = hintWord.trim();
-      if (cleanHint === secretObj.word) return { score: 99.9, autoWord: secretObj.auto || cleanHint };
+      if (cleanHint === secretObj.word) return { score: 99.9, autoWord: secretObj.auto || '' };
 
       if (app.apiKey) {
         try {
           const prompt = `당신은 '히든 워드' 게임 심판 AI입니다.
 제시어: "${secretObj.word}", 힌트: "${cleanHint}".
 동음이의어·다의어('대기'->열/순서/대기권, '사고'->차/뇌/생각 등)와 직접 파생어(소나무->나무 96.5%, 물음->질문 99.8%)를 폭넓게 인정해 1.0~99.9 사이 유사도를 JSON으로만 답하세요.
+단, autoRevealWord는 반드시 제시어("${secretObj.word}")와 다른 한국어 명사여야 하며 유사도 95.5~98.5% 수준의 핵심 연관어 1개를 적으세요.
 형식: {"similarity": 91.5, "autoRevealWord": "연관단어"}`;
 
           const res = await fetch(
@@ -1564,9 +1768,12 @@
             const data = await res.json();
             const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
             if (typeof parsed.similarity === 'number') {
+              const safeAuto = (parsed.autoRevealWord && parsed.autoRevealWord.trim() !== secretObj.word)
+                ? parsed.autoRevealWord.trim()
+                : (secretObj.auto || '');
               return {
                 score: Math.min(99.9, Math.max(1.0, Number(parsed.similarity.toFixed(1)))),
-                autoWord: parsed.autoRevealWord || secretObj.auto
+                autoWord: safeAuto
               };
             }
           }
@@ -1574,26 +1781,98 @@
       }
 
       if (secretObj.related && secretObj.related[cleanHint] !== undefined) {
-        return { score: secretObj.related[cleanHint], autoWord: secretObj.auto || '연관어' };
+        return { score: secretObj.related[cleanHint], autoWord: secretObj.auto || '' };
       }
 
       let hash = 0;
       const combined = secretObj.word + ':' + cleanHint;
       for (let i = 0; i < combined.length; i++) hash = (hash * 31 + combined.charCodeAt(i)) % 1000;
-      return { score: Number((38 + (hash % 420) / 10).toFixed(1)), autoWord: secretObj.auto || '핵심연관어' };
+      return { score: Number((38 + (hash % 420) / 10).toFixed(1)), autoWord: secretObj.auto || '' };
     }
 
-    function hostTriggerAutoReveal() {
+    // 95% 이상 페널티 연관어 자동 추출 (제시어 본인은 절대 제외)
+    async function resolvePenaltyWord(secretObj, usedWordsSet) {
+      const secret = secretObj.word.trim();
+
+      // 1) 사전에 정의된 auto 단어가 제시어와 다르고 아직 안 쓰였으면 우선 사용
+      if (secretObj.auto && secretObj.auto.trim() !== secret && !usedWordsSet.has(secretObj.auto.trim())) {
+        return secretObj.auto.trim();
+      }
+
+      // 2) 사전의 related 목록 중 95% 이상이면서 제시어와 다른 단어 탐색
+      if (secretObj.related) {
+        for (const [w, sc] of Object.entries(secretObj.related)) {
+          if (sc >= 95.0 && w.trim() !== secret && !usedWordsSet.has(w.trim())) {
+            return w.trim();
+          }
+        }
+      }
+
+      // 3) Gemini API로 즉시 95% 이상 연관어(제시어 제외) 생성
+      if (app.apiKey) {
+        try {
+          const prompt = `한국어 단어 "${secret}"와 의미 유사도가 95.5%~98.5% 수준으로 매우 가까운 한국어 명사 1개만 JSON으로 출력하세요.
+절대 규칙: "${secret}" 자체나 "${secret}"이 그대로 포함된 낱말은 쓰지 마세요.
+형식: {"word": "핵심연관명사"}`;
+
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(app.apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+              })
+            }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+            const candidate = (parsed.word || '').trim();
+            if (candidate && candidate !== secret) {
+              return candidate;
+            }
+          }
+        } catch (e) { console.warn(e); }
+      }
+
+      // 4) 최종 안전 폴백 (제시어 자체는 절대 반환하지 않음)
+      if (secretObj.auto && secretObj.auto.trim() !== secret) return secretObj.auto.trim();
+      return '최상위 유의어';
+    }
+
+    // 시간 초과 또는 10개 한도 도달 시 95% 이상 페널티 단어 공개
+    async function hostTriggerAutoReveal(fromTimeout = false) {
       const d = app.roomData;
-      const autoWord = d.secretWord.auto || '핵심연관어';
-      app.dbRef.child('hints').push({
-        word: autoWord,
-        score: Number((95.5 + Math.random() * 2.2).toFixed(1)),
+      if (!app.isHost || !d || !d.secretWord || d.cutoffTriggered) return;
+
+      const existingHints = d.hints ? Object.values(d.hints) : [];
+      const usedSet = new Set(existingHints.map(h => h.word.trim()));
+
+      // 중복 발동 방지용 즉시 플래그 선반영
+      await app.dbRef.update({
+        cutoffTriggered: true,
+        timerEndAt: null,
+        timerRemaining: 0
+      });
+
+      const penaltyWord = await resolvePenaltyWord(d.secretWord, usedSet);
+      const penaltyScore = Number((95.5 + Math.random() * 2.5).toFixed(1));
+
+      await app.dbRef.child('hints').push({
+        word: penaltyWord,
+        score: penaltyScore,
         attempt: d.attempt,
         isAutoReveal: true,
         ts: Date.now()
       });
-      app.dbRef.update({ cutoffTriggered: true, timerEndAt: null });
+
+      if (fromTimeout) {
+        await app.dbRef.update({
+          lastNote: `⏰ 시간 초과 페널티 · 95%+ 연관어 [${penaltyWord}] 자동 공개`
+        });
+      }
     }
 
     function hostToggleTimer() {
@@ -1610,6 +1889,7 @@
     function updateTimerDisplay(d) {
       clearInterval(app.localTimerInterval);
       const el = document.getElementById('right-timer');
+
       const renderTick = () => {
         let sec = d.timerRemaining ?? 120;
         if (d.timerEndAt) {
@@ -1619,7 +1899,23 @@
         const s = String(sec % 60).padStart(2, '0');
         el.textContent = `${m}:${s}`;
         el.classList.toggle('urgent', sec <= 20 && d.phase === 'hinting');
+
+        // 95%를 못 넘기고 제한 시간이 00:00이 되면 교사 클라이언트에서 페널티 자동 발동
+        if (
+          app.isHost &&
+          d.phase === 'hinting' &&
+          d.timerEndAt &&
+          !d.cutoffTriggered &&
+          sec <= 0
+        ) {
+          const lockKey = `${app.roomCode}_${d.setterIndex}_${d.attempt}`;
+          if (app.penaltyLockKey !== lockKey) {
+            app.penaltyLockKey = lockKey;
+            hostTriggerAutoReveal(true);
+          }
+        }
       };
+
       renderTick();
       if (d.timerEndAt) {
         app.localTimerInterval = setInterval(renderTick, 500);
@@ -1633,13 +1929,6 @@
 
     function hostBackToHinting() {
       app.dbRef.update({ phase: 'hinting' });
-    }
-
-    function submitGuessAnswer() {
-      const val = document.getElementById('guess-answer-input').value.trim();
-      if (!val) return;
-      app.dbRef.child(`submissions/${app.myId}`).set({ answer: val, ts: Date.now() });
-      alert(`'${val}' 제출 완료`);
     }
 
     function toggleJudgeTeam(teamId) {
@@ -1696,12 +1985,12 @@
       const d = app.roomData;
       const teams = getSortedTeams();
       app.hostSecretVisible = false;
+      app.penaltyLockKey = null;
       app.dbRef.update({
         setterIndex: (d.setterIndex + 1) % teams.length,
         attempt: 1,
         phase: 'select_word',
         envelopes: pickFiveWords(),
-        envelopesRevealed: false,
         secretWord: null,
         hints: [],
         pendingHint: null,
