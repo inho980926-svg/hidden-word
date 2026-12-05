@@ -95,7 +95,6 @@
 
     .poster-start-btn:hover { background: #0891b2; color: #fff; }
 
-    /* 재연결 상태 배너 */
     #reconnecting-banner {
       background: rgba(124, 58, 237, 0.2);
       border: 1px solid rgba(167, 139, 250, 0.45);
@@ -330,7 +329,6 @@
       .arena-layout { grid-template-columns: 1fr; overflow: visible; }
     }
 
-    /* 좌측: 모둠 목록 & 교사용 -/+ 버튼 */
     .left-roster {
       background: var(--bg-panel);
       border: 1px solid var(--border-line);
@@ -417,7 +415,6 @@
 
     .mini-adj-btn:hover { background: var(--purple); color: #fff; }
 
-    /* 중앙 보드 */
     .center-board {
       background: var(--bg-board);
       border: 1px solid var(--border-line);
@@ -440,7 +437,6 @@
       flex-shrink: 0;
     }
 
-    /* ================= 중앙 봉투 단어 선택 UI ================= */
     .envelope-stage {
       flex: 1;
       display: flex;
@@ -542,7 +538,6 @@
       gap: 6px;
     }
 
-    /* ================= 중앙 유사도 보드 (상단 2열 컴팩트 그리드 + 하단 정답 입력창 공존) ================= */
     .board-scale-body {
       flex: 1;
       display: flex;
@@ -632,7 +627,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 중앙 중·하단부 정답 입력 패널 */
     .inline-guess-dock {
       margin: auto auto 22px auto;
       width: min(92%, 460px);
@@ -678,7 +672,6 @@
       flex-shrink: 0;
     }
 
-    /* 우측 사이드바 */
     .right-sidebar {
       display: flex;
       flex-direction: column;
@@ -779,7 +772,6 @@
       background: rgba(16, 185, 129, 0.15);
     }
 
-    /* 모달 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -808,7 +800,7 @@
 </head>
 <body>
 
-  <!-- 1. 인트로 포스터 (QR 스캔 접속 및 새로고침 복구 시 자동 생략) -->
+  <!-- 1. 인트로 포스터 -->
   <div id="intro-screen">
     <div class="poster-frame">
       <svg class="poster-svg" viewBox="0 0 900 900" xmlns="http://www.w3.org/2000/svg">
@@ -897,7 +889,7 @@
         <input type="text" id="host-db-url" placeholder="https://프로젝트명-default-rtdb.firebaseio.com" />
       </div>
       <div class="field-group">
-        <label>Gemini API 키 (선생님 노트북에만 입력)</label>
+        <label>Gemini API 키 (사전에 없는 단어 보조 채점용)</label>
         <input type="password" id="host-api-key" placeholder="AIzaSy..." />
       </div>
       <div class="field-group">
@@ -973,7 +965,7 @@
     </div>
   </section>
 
-  <!-- 4. 게임 화면 (3단 미니멀 레이아웃) -->
+  <!-- 4. 게임 화면 -->
   <section id="game-screen" class="hidden">
     <header class="minimal-topbar">
       <div class="minimal-topbar-title">히든 워드</div>
@@ -985,13 +977,8 @@
     </header>
 
     <div class="arena-layout">
-      <!-- 좌측: 모둠 목록 & 교사용 -/+ 버튼 -->
       <aside class="left-roster" id="left-roster"></aside>
-
-      <!-- 중앙: 봉투 선택 / 유사도 보드 + 중·하단 정답 입력창 -->
       <main class="center-board" id="center-board-container"></main>
-
-      <!-- 우측: 상태 요약 카드 + 역할별 보조 제어 영역 -->
       <aside class="right-sidebar">
         <div class="status-card">
           <div class="secret-timer-row">
@@ -1004,12 +991,8 @@
               <div class="timer-big" id="right-timer">02:00</div>
             </div>
           </div>
-
-          <div class="round-meta-text" id="right-status-desc">
-            출제 모둠이 제시어를 고르는 중입니다.
-          </div>
+          <div class="round-meta-text" id="right-status-desc">출제 모둠이 제시어를 고르는 중입니다.</div>
         </div>
-
         <div class="right-action-box" id="right-action-box"></div>
       </aside>
     </div>
@@ -1054,41 +1037,42 @@
   </div>
 
   <script>
+    // 30개 제시어별 데블스 플랜 스타일 유사도 사전 (95%+ 컷오프 유의어/동음이의어 + 80~94% 연관어 + 40~79% 하위어)
     const WORD_POOL = [
-      { word: "나무", auto: "소나무", related: { "소나무": 96.5, "단풍": 84.5, "뿌리": 82.0, "버섯": 82.0, "삼투압": 48.5, "바람": 78.5, "물": 78.5, "숲": 92.4 } },
-      { word: "질문", auto: "물음", related: { "물음": 99.8, "궁금증": 92.5, "물음표": 84.5, "호기심": 84.5, "대답": 91.0 } },
-      { word: "도로", auto: "길", related: { "길": 99.5, "자동차": 96.5, "버스": 96.5, "아스팔트": 89.0, "신호등": 88.4 } },
-      { word: "목욕탕", auto: "목욕", related: { "목욕": 99.5, "샤워": 97.2, "청결": 85.5, "온천": 91.0, "사우나": 94.2 } },
-      { word: "대기", auto: "대기권", related: { "대기권": 96.0, "공기": 92.0, "층": 91.5, "열": 95.5, "순서": 95.5, "기다림": 94.0 } },
-      { word: "사고", auto: "차량사고", related: { "차": 96.8, "뇌": 95.5, "지능": 92.5, "자동차": 91.5, "인공지능": 68.5, "생각": 96.2 } },
-      { word: "눈", auto: "함박눈", related: { "함박눈": 97.2, "시력": 88.5, "안경": 84.0, "겨울": 91.0, "눈사람": 90.5 } },
-      { word: "배", auto: "선박", related: { "선박": 96.5, "항해": 88.0, "과일": 86.5, "사과": 84.0, "복통": 85.4 } },
-      { word: "밤", auto: "한밤중", related: { "한밤중": 97.0, "새벽": 89.5, "달": 86.0, "도토리": 87.5, "군밤": 91.0 } },
-      { word: "말", auto: "언어", related: { "언어": 96.2, "대화": 91.0, "경마": 88.0, "당나귀": 89.4, "조랑말": 93.0 } },
-      { word: "다리", auto: "육교", related: { "육교": 95.8, "무릎": 89.0, "발목": 88.4, "한강": 85.5, "교량": 96.0 } },
-      { word: "사과", auto: "용서", related: { "용서": 95.4, "반성": 88.5, "과일": 91.2, "배": 84.0 } },
-      { word: "병", auto: "질병", related: { "질병": 96.8, "감기": 88.0, "병원": 89.5, "유리병": 94.0, "물병": 92.5 } },
-      { word: "차", auto: "자동차", related: { "자동차": 97.5, "운전": 89.0, "도로": 86.5, "녹차": 92.0, "홍차": 91.5 } },
-      { word: "손", auto: "손가락", related: { "손가락": 95.6, "손바닥": 94.2, "장갑": 86.0, "손님": 91.0 } },
-      { word: "굴", auto: "동굴", related: { "동굴": 96.4, "터널": 89.0, "조개": 87.0, "석화": 93.0 } },
-      { word: "바다", auto: "해변", related: { "해변": 97.0, "파도": 95.5, "강": 85.0, "물고기": 78.5 } },
-      { word: "시계", auto: "손목시계", related: { "손목시계": 96.8, "알람": 91.2, "시간": 89.5 } },
-      { word: "구름", auto: "먹구름", related: { "먹구름": 96.5, "하늘": 88.4, "비": 84.2 } },
-      { word: "의자", auto: "소파", related: { "소파": 95.8, "책상": 89.0, "앉다": 86.5 } },
-      { word: "편지", auto: "우편물", related: { "우편물": 96.2, "우체통": 91.5, "우표": 89.0 } },
-      { word: "도서관", auto: "서점", related: { "서점": 95.4, "책": 91.2, "독서": 88.5 } },
-      { word: "학교", auto: "교실", related: { "교실": 96.0, "선생님": 91.5, "학생": 92.0 } },
-      { word: "친구", auto: "단짝", related: { "단짝": 97.2, "우정": 92.4, "반친구": 91.0 } },
-      { word: "음악", auto: "노래", related: { "노래": 96.4, "멜로디": 91.0, "악기": 88.5 } },
-      { word: "시장", auto: "전통시장", related: { "전통시장": 97.0, "마트": 91.5, "시청": 86.5 } },
-      { word: "정원", auto: "화단", related: { "화단": 96.0, "꽃": 91.5, "마당": 89.2 } },
-      { word: "사막", auto: "오아시스", related: { "오아시스": 95.4, "모래": 92.5, "낙타": 90.0 } },
-      { word: "기타", auto: "통기타", related: { "통기타": 97.6, "악기": 91.0, "나머지": 82.0 } },
-      { word: "무지개", auto: "쌍무지개", related: { "쌍무지개": 97.8, "비": 87.5, "일곱색깔": 91.0 } }
+      { word: "나무", auto: "소나무", related: { "소나무": 96.5, "수목": 97.2, "목재": 95.4, "숲": 92.4, "가지": 90.2, "줄기": 89.5, "잎": 88.0, "단풍": 84.5, "뿌리": 82.0, "버섯": 82.0, "바람": 78.5, "물": 78.5, "삼투압": 48.5 } },
+      { word: "질문", auto: "물음", related: { "물음": 99.8, "질의": 97.5, "문의": 96.2, "궁금증": 92.5, "대답": 91.0, "답변": 89.5, "물음표": 84.5, "호기심": 84.5, "인터뷰": 79.0 } },
+      { word: "도로", auto: "길", related: { "길": 99.5, "차도": 97.8, "고속도로": 96.8, "자동차": 96.5, "버스": 96.5, "인도": 92.0, "아스팔트": 89.0, "신호등": 88.4, "횡단보도": 86.5, "교통": 85.0 } },
+      { word: "목욕탕", auto: "목욕", related: { "목욕": 99.5, "대중탕": 97.8, "샤워": 97.2, "사우나": 95.8, "온천": 93.5, "찜질방": 92.0, "청결": 85.5, "비누": 83.0, "수건": 81.5 } },
+      { word: "대기", auto: "대기권", related: { "대기권": 96.5, "줄": 96.0, "열": 95.5, "순서": 95.5, "행렬": 95.4, "기다림": 95.2, "공기": 92.0, "층": 91.5, "대기실": 90.5, "번호표": 89.0, "기체": 87.5, "성층권": 86.0, "예약": 84.5, "산소": 82.0 } },
+      { word: "사고", auto: "생각", related: { "생각": 97.2, "차": 96.8, "교통사고": 96.5, "뇌": 95.5, "사건": 95.2, "지능": 92.5, "자동차": 91.5, "판단": 89.0, "추돌": 88.5, "부상": 83.0, "인공지능": 68.5 } },
+      { word: "눈", auto: "함박눈", related: { "함박눈": 97.2, "안구": 96.8, "시선": 95.4, "첫눈": 95.2, "눈동자": 93.0, "시력": 88.5, "겨울": 91.0, "눈사람": 90.5, "안경": 84.0, "눈물": 83.5 } },
+      { word: "배", auto: "선박", related: { "선박": 96.8, "복부": 96.2, "보트": 95.4, "요트": 95.1, "여객선": 95.6, "항해": 88.0, "과일": 86.5, "복통": 85.4, "사과": 84.0, "바다": 82.5, "배꼽": 81.0 } },
+      { word: "밤", auto: "한밤중", related: { "한밤중": 97.2, "야간": 96.5, "심야": 95.8, "알밤": 95.4, "군밤": 95.1, "새벽": 89.5, "도토리": 87.5, "달": 86.0, "어둠": 85.0, "낮": 84.5, "수면": 79.0 } },
+      { word: "말", auto: "언어", related: { "언어": 96.5, "발언": 95.8, "망아지": 95.5, "조랑말": 95.2, "대화": 91.0, "이야기": 90.5, "당나귀": 89.4, "경마": 88.0, "목소리": 84.5, "승마": 83.0 } },
+      { word: "다리", auto: "교량", related: { "교량": 96.5, "육교": 95.8, "하체": 95.4, "대교": 95.6, "무릎": 89.0, "발목": 88.4, "허벅지": 87.0, "한강": 85.5, "건너다": 82.0, "팔": 81.5 } },
+      { word: "사과", auto: "용서", related: { "용서": 95.8, "사죄": 96.5, "반성": 92.5, "과일": 91.2, "풋사과": 95.4, "배": 84.0, "미안": 86.5, "과수원": 81.0 } },
+      { word: "병", auto: "질병", related: { "질병": 96.8, "질환": 96.0, "유리병": 95.6, "물병": 95.2, "병원": 89.5, "감기": 88.0, "환자": 85.5, "뚜껑": 81.0, "약": 84.0 } },
+      { word: "차", auto: "자동차", related: { "자동차": 97.5, "승용차": 96.8, "차량": 96.4, "녹차": 95.5, "홍차": 95.2, "운전": 89.0, "도로": 86.5, "찻잔": 84.0, "커피": 83.5 } },
+      { word: "손", auto: "손가락", related: { "손가락": 96.0, "손바닥": 95.5, "손목": 92.0, "손님": 91.0, "장갑": 86.0, "악수": 85.5, "발": 84.0 } },
+      { word: "굴", auto: "동굴", related: { "동굴": 96.8, "석화": 95.6, "땅굴": 95.8, "터널": 91.5, "조개": 87.0, "바다": 81.5, "어둠": 79.0 } },
+      { word: "바다", auto: "해양", related: { "해양": 97.5, "해변": 97.0, "파도": 95.5, "바닷물": 96.2, "해수욕장": 91.0, "강": 85.0, "배": 83.5, "물고기": 78.5 } },
+      { word: "시계", auto: "손목시계", related: { "손목시계": 97.2, "벽시계": 96.5, "초침": 95.1, "알람": 91.2, "시간": 89.5, "분침": 88.0, "타이머": 85.5 } },
+      { word: "구름", auto: "먹구름", related: { "먹구름": 96.8, "뭉게구름": 96.2, "안개": 95.1, "하늘": 88.4, "비": 84.2, "날씨": 82.0, "비행기": 79.5 } },
+      { word: "의자", auto: "소파", related: { "소파": 96.0, "걸상": 96.8, "안락의자": 97.2, "책상": 89.0, "앉다": 86.5, "가구": 84.0, "등받이": 83.5 } },
+      { word: "편지", auto: "우편물", related: { "우편물": 96.5, "서신": 97.2, "엽서": 95.4, "우체통": 91.5, "우표": 89.0, "봉투": 88.5, "우체국": 85.0 } },
+      { word: "도서관", auto: "서점", related: { "서점": 95.6, "독서실": 95.4, "열람실": 95.8, "책": 91.2, "독서": 88.5, "대출": 85.0, "사서": 84.5 } },
+      { word: "학교", auto: "교실", related: { "교실": 96.2, "중학교": 96.8, "초등학교": 96.5, "학생": 92.0, "선생님": 91.5, "수업": 89.0, "교복": 85.5, "운동장": 84.0 } },
+      { word: "친구", auto: "단짝", related: { "단짝": 97.5, "벗": 96.8, "동무": 96.4, "우정": 92.4, "반친구": 91.0, "동창": 87.5, "관계": 81.0 } },
+      { word: "음악", auto: "노래", related: { "노래": 96.8, "선율": 95.5, "연주": 95.2, "멜로디": 91.0, "악기": 88.5, "가수": 84.5, "리듬": 85.0, "작곡": 83.0 } },
+      { word: "시장", auto: "전통시장", related: { "전통시장": 97.2, "재래시장": 97.0, "장터": 96.2, "마트": 91.5, "상인": 88.0, "시청": 86.5, "흥정": 83.5 } },
+      { word: "정원", auto: "화단", related: { "화단": 96.2, "마당": 95.5, "뜰": 96.0, "꽃": 91.5, "잔디": 88.0, "조경": 86.5, "나무": 84.5 } },
+      { word: "사막", auto: "오아시스", related: { "오아시스": 95.6, "황무지": 95.2, "모래": 92.5, "낙타": 90.0, "선인장": 87.5, "건조": 85.0, "더위": 81.0 } },
+      { word: "기타", auto: "통기타", related: { "통기타": 97.6, "일렉기타": 96.8, "나머지": 95.4, "악기": 91.0, "현악기": 89.5, "연주": 85.0, "코드": 82.5 } },
+      { word: "무지개", auto: "쌍무지개", related: { "쌍무지개": 97.8, "일곱색깔": 95.2, "비": 87.5, "하늘": 85.0, "햇빛": 83.5, "구름": 81.0 } }
     ];
 
     const TEAM_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'];
-    const MODEL_NAME = 'gemini-3.5-flash-lite';
+    const MODEL_NAME = 'gemini-2.5-flash';
     const SESSION_KEY = 'hw_active_session_v1';
 
     let app = {
@@ -1172,7 +1156,6 @@
         setupQrJoinUI(qRoom, qDb);
       }
 
-      // 새로고침 시 기존 접속 세션 자동 복구 (화면이 비지 않도록 entry-screen 위에서 연결 진행)
       const saved = loadSavedSession();
       if (saved && saved.roomCode && saved.dbUrl) {
         if (!qRoom || qRoom === saved.roomCode) {
@@ -1220,7 +1203,6 @@
         app.dbRef = ref;
         app.roomData = data;
 
-        // 첫 화면을 즉시 렌더링해 검정 화면 방지
         applyRoomSnapshot(data);
         subscribeRoom();
         return true;
@@ -1378,7 +1360,6 @@
         document.getElementById('game-screen').classList.remove('hidden');
       }
 
-      // 실제 게임/대기실 화면이 먼저 표시된 뒤 입장 화면을 숨김 (검정 화면 방지)
       const intro = document.getElementById('intro-screen');
       if (intro) intro.remove();
       document.getElementById('entry-screen').classList.add('hidden');
@@ -1870,7 +1851,10 @@
         ts: Date.now()
       };
 
-      const updates = { pendingHint: null };
+      const updates = {
+        pendingHint: null,
+        lastNote: `${pending.word} (${result.score.toFixed(1)}%) · ${result.source}`
+      };
       if (result.score >= 95.0) {
         updates.cutoffTriggered = true;
         updates.timerEndAt = null;
@@ -1883,17 +1867,42 @@
       await app.dbRef.update(updates);
     }
 
+    // 3단계 하이브리드 유사도 채점 로직
     async function calculateSimilarity(secretObj, hintWord) {
       const cleanHint = hintWord.trim();
-      if (cleanHint === secretObj.word) return { score: 99.9, autoWord: secretObj.auto || '' };
+      if (cleanHint === secretObj.word) {
+        return { score: 99.9, autoWord: secretObj.auto || '', source: '일치' };
+      }
 
+      // 1단계: WORD_POOL 내장 사전 매칭
+      if (secretObj.related && secretObj.related[cleanHint] !== undefined) {
+        return {
+          score: secretObj.related[cleanHint],
+          autoWord: secretObj.auto || '',
+          source: '사전판정'
+        };
+      }
+
+      // 2단계: 사전에 없는 단어는 해당 제시어의 사전 데이터를 앵커로 제공해 Gemini AI 채점
       if (app.apiKey) {
         try {
+          const anchorEntries = secretObj.related
+            ? Object.entries(secretObj.related).slice(0, 6).map(([k, v]) => `${k}(${v}%)`).join(', ')
+            : '없음';
+
           const prompt = `당신은 '히든 워드' 게임 심판 AI입니다.
-제시어: "${secretObj.word}", 힌트: "${cleanHint}".
-동음이의어·다의어('대기'->열/순서/대기권, '사고'->차/뇌/생각 등)와 직접 파생어(소나무->나무 96.5%, 물음->질문 99.8%)를 폭넓게 인정해 1.0~99.9 사이 유사도를 JSON으로만 답하세요.
-단, autoRevealWord는 반드시 제시어("${secretObj.word}")와 다른 한국어 명사여야 하며 유사도 95.5~98.5% 수준의 핵심 연관어 1개를 적으세요.
-형식: {"similarity": 91.5, "autoRevealWord": "연관단어"}`;
+제시어: "${secretObj.word}", 입력된 힌트: "${cleanHint}".
+이 제시어의 기존 채점 기준표: [${anchorEntries}]
+
+[채점 규칙 - 95.0% 이상이 게임의 컷오프(힌트 종료) 기준입니다]
+1. 95.0 ~ 98.9%: 제시어와 뜻이 거의 같거나, 동음이의어·다의어의 핵심 뜻에 해당하는 직접 유의어·파생어 (예: '대기'->'열'/'줄'/'순서'/'대기권'/'기다림', '배'->'선박'/'복부', '사고'->'생각'/'차')
+2. 80.0 ~ 94.9%: 같은 상황이나 범주에서 바로 연상되는 밀접한 연관어
+3. 50.0 ~ 79.9%: 간접적으로 연결되는 관련어
+4. 1.0 ~ 49.9%: 관련성이 낮은 단어
+
+위 기준표와 일관되게 1.0~99.9 사이 유사도를 JSON으로만 출력하세요.
+autoRevealWord에는 제시어("${secretObj.word}")와 다른 한국어 명사 중 95.5~98.5% 수준의 핵심 연관어 1개를 적으세요.
+형식: {"similarity": 95.6, "autoRevealWord": "연관단어"}`;
 
           const res = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(app.apiKey)}`,
@@ -1915,21 +1924,25 @@
                 : (secretObj.auto || '');
               return {
                 score: Math.min(99.9, Math.max(1.0, Number(parsed.similarity.toFixed(1)))),
-                autoWord: safeAuto
+                autoWord: safeAuto,
+                source: 'AI판정'
               };
             }
           }
-        } catch (e) { console.warn(e); }
+        } catch (e) {
+          console.warn('AI 채점 오류:', e);
+        }
       }
 
-      if (secretObj.related && secretObj.related[cleanHint] !== undefined) {
-        return { score: secretObj.related[cleanHint], autoWord: secretObj.auto || '' };
-      }
-
+      // 3단계: API 키 미입력 또는 오프라인 폴백
       let hash = 0;
       const combined = secretObj.word + ':' + cleanHint;
       for (let i = 0; i < combined.length; i++) hash = (hash * 31 + combined.charCodeAt(i)) % 1000;
-      return { score: Number((38 + (hash % 420) / 10).toFixed(1)), autoWord: secretObj.auto || '' };
+      return {
+        score: Number((38 + (hash % 420) / 10).toFixed(1)),
+        autoWord: secretObj.auto || '',
+        source: '기본판정'
+      };
     }
 
     async function resolvePenaltyWord(secretObj, usedWordsSet) {
