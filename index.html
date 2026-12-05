@@ -281,7 +281,7 @@
     }
 
     .minimal-topbar {
-      height: 44px;
+      height: 46px;
       padding: 0 20px;
       border-bottom: 1px solid var(--border-line);
       display: flex;
@@ -301,7 +301,18 @@
     .minimal-topbar-links {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
+    }
+
+    .quick-cutoff-select {
+      background: #231e30 !important;
+      border: 1px solid rgba(248, 113, 113, 0.55) !important;
+      color: #fca5a5 !important;
+      padding: 4px 9px !important;
+      border-radius: 6px !important;
+      font-size: 0.8rem !important;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .text-link-btn {
@@ -889,17 +900,27 @@
         <input type="text" id="host-db-url" placeholder="https://프로젝트명-default-rtdb.firebaseio.com" />
       </div>
       <div class="field-group">
-        <label>Gemini API 키 (사전에 없는 단어 보조 채점용)</label>
+        <label>Gemini API 키 (실시간 유사도 채점용 · 필수)</label>
         <input type="password" id="host-api-key" placeholder="AIzaSy..." />
       </div>
-      <div class="field-group">
-        <label>라운드 배율</label>
-        <select id="host-round-mult">
-          <option value="1" selected>1라운드 (1배)</option>
-          <option value="2">2라운드 (2배)</option>
-        </select>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="field-group">
+          <label>라운드 배율</label>
+          <select id="host-round-mult">
+            <option value="1" selected>1라운드 (1배)</option>
+            <option value="2">2라운드 (2배)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>컷오프 기준선</label>
+          <select id="host-cutoff">
+            <option value="95" selected>95.0% (기본)</option>
+            <option value="90">90.0% (쉬움)</option>
+            <option value="85">85.0% (입문)</option>
+          </select>
+        </div>
       </div>
-      <button class="btn btn-purple" style="padding: 12px;" onclick="createRoom()">방 생성하기</button>
+      <button class="btn btn-purple" id="btn-create-room" style="padding: 12px;" onclick="createRoom()">방 생성하기</button>
     </div>
 
     <div id="panel-join" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
@@ -937,7 +958,7 @@
       <div>
         <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px;">
           <h2 style="font-size: 1.45rem;">참가 모둠 <span id="lobby-player-count" style="color: var(--text-sub);">0 / 6팀</span></h2>
-          <span id="lobby-round-label" style="font-size: 0.85rem; color: var(--text-sub);">1라운드</span>
+          <span id="lobby-round-label" style="font-size: 0.85rem; color: var(--text-sub);">1라운드 · 컷오프 95%</span>
         </div>
 
         <div class="slots-grid" id="lobby-slots-grid"></div>
@@ -970,6 +991,11 @@
     <header class="minimal-topbar">
       <div class="minimal-topbar-title">히든 워드</div>
       <div class="minimal-topbar-links">
+        <select id="top-cutoff-select" class="quick-cutoff-select hidden" title="게임 중 컷오프 기준선 실시간 변경" onchange="hostChangeCutoff(this.value)">
+          <option value="95">컷오프 95%</option>
+          <option value="90">컷오프 90%</option>
+          <option value="85">컷오프 85%</option>
+        </select>
         <button class="text-link-btn" onclick="openModal('rules-modal')">규칙</button>
         <button class="text-link-btn hidden" id="top-btn-settings" onclick="openModal('settings-modal')">설정</button>
         <button class="text-link-btn hidden" id="top-btn-leave" onclick="leaveRoom()">나가기</button>
@@ -1005,18 +1031,29 @@
         <h3>방 설정</h3>
         <button class="btn" style="padding: 4px 9px;" onclick="closeModal('settings-modal')">✕</button>
       </div>
-      <div class="field-group">
-        <label>라운드 배율</label>
-        <select id="modal-round-mult">
-          <option value="1">1라운드 (1배)</option>
-          <option value="2">2라운드 (2배)</option>
-        </select>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="field-group">
+          <label>라운드 배율</label>
+          <select id="modal-round-mult">
+            <option value="1">1라운드 (1배)</option>
+            <option value="2">2라운드 (2배)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>컷오프 기준선</label>
+          <select id="modal-cutoff">
+            <option value="95">95.0% (기본)</option>
+            <option value="90">90.0% (쉬움)</option>
+            <option value="85">85.0% (입문)</option>
+          </select>
+        </div>
       </div>
       <div class="field-group">
         <label>Gemini API 키</label>
-        <input type="password" id="modal-api-key" />
+        <input type="password" id="modal-api-key" placeholder="AIzaSy..." />
       </div>
-      <button class="btn btn-purple" onclick="saveHostModalSettings()">저장</button>
+      <div id="api-test-status" style="font-size: 0.82rem; color: var(--text-sub);"></div>
+      <button class="btn btn-purple" id="btn-save-settings" onclick="saveHostModalSettings()">저장 및 API 연결 확인</button>
     </div>
   </div>
 
@@ -1029,50 +1066,49 @@
       </div>
       <ul style="display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; color: var(--text-sub); line-height: 1.5; padding-left: 16px;">
         <li>출제 모둠은 봉투의 5장 카드 중 1개의 히든 워드를 고릅니다.</li>
-        <li>2분 동안 최대 10개의 힌트를 입력하며, 유사도 <strong>95.0% 이상</strong>이 나오면 힌트가 즉시 종료됩니다.</li>
-        <li>시간 내에 95.0% 이상을 못 넘기면 페널티로 <strong>95% 이상 핵심 연관어</strong>가 자동 공개됩니다.</li>
+        <li>2분 동안 최대 10개의 힌트를 입력하며, 설정된 <strong>컷오프 기준선(기본 95.0%) 이상</strong>이 나오면 힌트가 즉시 종료됩니다.</li>
+        <li>시간 내에 컷오프를 못 넘기면 페널티로 <strong>95% 이상 핵심 연관어</strong>가 자동 공개됩니다.</li>
         <li>맞힌 모둠은 +1점(2라운드 +2점)을 얻고, 전원 오답 시 출제 모둠이 차수별 방어 점수(1/2/3점)를 얻습니다.</li>
       </ul>
     </div>
   </div>
 
   <script>
-    // 30개 제시어별 데블스 플랜 스타일 유사도 사전 (95%+ 컷오프 유의어/동음이의어 + 80~94% 연관어 + 40~79% 하위어)
     const WORD_POOL = [
-      { word: "나무", auto: "소나무", related: { "소나무": 96.5, "수목": 97.2, "목재": 95.4, "숲": 92.4, "가지": 90.2, "줄기": 89.5, "잎": 88.0, "단풍": 84.5, "뿌리": 82.0, "버섯": 82.0, "바람": 78.5, "물": 78.5, "삼투압": 48.5 } },
-      { word: "질문", auto: "물음", related: { "물음": 99.8, "질의": 97.5, "문의": 96.2, "궁금증": 92.5, "대답": 91.0, "답변": 89.5, "물음표": 84.5, "호기심": 84.5, "인터뷰": 79.0 } },
-      { word: "도로", auto: "길", related: { "길": 99.5, "차도": 97.8, "고속도로": 96.8, "자동차": 96.5, "버스": 96.5, "인도": 92.0, "아스팔트": 89.0, "신호등": 88.4, "횡단보도": 86.5, "교통": 85.0 } },
-      { word: "목욕탕", auto: "목욕", related: { "목욕": 99.5, "대중탕": 97.8, "샤워": 97.2, "사우나": 95.8, "온천": 93.5, "찜질방": 92.0, "청결": 85.5, "비누": 83.0, "수건": 81.5 } },
-      { word: "대기", auto: "대기권", related: { "대기권": 96.5, "줄": 96.0, "열": 95.5, "순서": 95.5, "행렬": 95.4, "기다림": 95.2, "공기": 92.0, "층": 91.5, "대기실": 90.5, "번호표": 89.0, "기체": 87.5, "성층권": 86.0, "예약": 84.5, "산소": 82.0 } },
-      { word: "사고", auto: "생각", related: { "생각": 97.2, "차": 96.8, "교통사고": 96.5, "뇌": 95.5, "사건": 95.2, "지능": 92.5, "자동차": 91.5, "판단": 89.0, "추돌": 88.5, "부상": 83.0, "인공지능": 68.5 } },
-      { word: "눈", auto: "함박눈", related: { "함박눈": 97.2, "안구": 96.8, "시선": 95.4, "첫눈": 95.2, "눈동자": 93.0, "시력": 88.5, "겨울": 91.0, "눈사람": 90.5, "안경": 84.0, "눈물": 83.5 } },
-      { word: "배", auto: "선박", related: { "선박": 96.8, "복부": 96.2, "보트": 95.4, "요트": 95.1, "여객선": 95.6, "항해": 88.0, "과일": 86.5, "복통": 85.4, "사과": 84.0, "바다": 82.5, "배꼽": 81.0 } },
-      { word: "밤", auto: "한밤중", related: { "한밤중": 97.2, "야간": 96.5, "심야": 95.8, "알밤": 95.4, "군밤": 95.1, "새벽": 89.5, "도토리": 87.5, "달": 86.0, "어둠": 85.0, "낮": 84.5, "수면": 79.0 } },
-      { word: "말", auto: "언어", related: { "언어": 96.5, "발언": 95.8, "망아지": 95.5, "조랑말": 95.2, "대화": 91.0, "이야기": 90.5, "당나귀": 89.4, "경마": 88.0, "목소리": 84.5, "승마": 83.0 } },
-      { word: "다리", auto: "교량", related: { "교량": 96.5, "육교": 95.8, "하체": 95.4, "대교": 95.6, "무릎": 89.0, "발목": 88.4, "허벅지": 87.0, "한강": 85.5, "건너다": 82.0, "팔": 81.5 } },
-      { word: "사과", auto: "용서", related: { "용서": 95.8, "사죄": 96.5, "반성": 92.5, "과일": 91.2, "풋사과": 95.4, "배": 84.0, "미안": 86.5, "과수원": 81.0 } },
-      { word: "병", auto: "질병", related: { "질병": 96.8, "질환": 96.0, "유리병": 95.6, "물병": 95.2, "병원": 89.5, "감기": 88.0, "환자": 85.5, "뚜껑": 81.0, "약": 84.0 } },
-      { word: "차", auto: "자동차", related: { "자동차": 97.5, "승용차": 96.8, "차량": 96.4, "녹차": 95.5, "홍차": 95.2, "운전": 89.0, "도로": 86.5, "찻잔": 84.0, "커피": 83.5 } },
-      { word: "손", auto: "손가락", related: { "손가락": 96.0, "손바닥": 95.5, "손목": 92.0, "손님": 91.0, "장갑": 86.0, "악수": 85.5, "발": 84.0 } },
-      { word: "굴", auto: "동굴", related: { "동굴": 96.8, "석화": 95.6, "땅굴": 95.8, "터널": 91.5, "조개": 87.0, "바다": 81.5, "어둠": 79.0 } },
-      { word: "바다", auto: "해양", related: { "해양": 97.5, "해변": 97.0, "파도": 95.5, "바닷물": 96.2, "해수욕장": 91.0, "강": 85.0, "배": 83.5, "물고기": 78.5 } },
-      { word: "시계", auto: "손목시계", related: { "손목시계": 97.2, "벽시계": 96.5, "초침": 95.1, "알람": 91.2, "시간": 89.5, "분침": 88.0, "타이머": 85.5 } },
-      { word: "구름", auto: "먹구름", related: { "먹구름": 96.8, "뭉게구름": 96.2, "안개": 95.1, "하늘": 88.4, "비": 84.2, "날씨": 82.0, "비행기": 79.5 } },
-      { word: "의자", auto: "소파", related: { "소파": 96.0, "걸상": 96.8, "안락의자": 97.2, "책상": 89.0, "앉다": 86.5, "가구": 84.0, "등받이": 83.5 } },
-      { word: "편지", auto: "우편물", related: { "우편물": 96.5, "서신": 97.2, "엽서": 95.4, "우체통": 91.5, "우표": 89.0, "봉투": 88.5, "우체국": 85.0 } },
-      { word: "도서관", auto: "서점", related: { "서점": 95.6, "독서실": 95.4, "열람실": 95.8, "책": 91.2, "독서": 88.5, "대출": 85.0, "사서": 84.5 } },
-      { word: "학교", auto: "교실", related: { "교실": 96.2, "중학교": 96.8, "초등학교": 96.5, "학생": 92.0, "선생님": 91.5, "수업": 89.0, "교복": 85.5, "운동장": 84.0 } },
-      { word: "친구", auto: "단짝", related: { "단짝": 97.5, "벗": 96.8, "동무": 96.4, "우정": 92.4, "반친구": 91.0, "동창": 87.5, "관계": 81.0 } },
-      { word: "음악", auto: "노래", related: { "노래": 96.8, "선율": 95.5, "연주": 95.2, "멜로디": 91.0, "악기": 88.5, "가수": 84.5, "리듬": 85.0, "작곡": 83.0 } },
-      { word: "시장", auto: "전통시장", related: { "전통시장": 97.2, "재래시장": 97.0, "장터": 96.2, "마트": 91.5, "상인": 88.0, "시청": 86.5, "흥정": 83.5 } },
-      { word: "정원", auto: "화단", related: { "화단": 96.2, "마당": 95.5, "뜰": 96.0, "꽃": 91.5, "잔디": 88.0, "조경": 86.5, "나무": 84.5 } },
-      { word: "사막", auto: "오아시스", related: { "오아시스": 95.6, "황무지": 95.2, "모래": 92.5, "낙타": 90.0, "선인장": 87.5, "건조": 85.0, "더위": 81.0 } },
-      { word: "기타", auto: "통기타", related: { "통기타": 97.6, "일렉기타": 96.8, "나머지": 95.4, "악기": 91.0, "현악기": 89.5, "연주": 85.0, "코드": 82.5 } },
-      { word: "무지개", auto: "쌍무지개", related: { "쌍무지개": 97.8, "일곱색깔": 95.2, "비": 87.5, "하늘": 85.0, "햇빛": 83.5, "구름": 81.0 } }
+      { word: "나무", auto: "소나무" },
+      { word: "질문", auto: "물음" },
+      { word: "도로", auto: "길" },
+      { word: "목욕탕", auto: "목욕" },
+      { word: "대기", auto: "대기권" },
+      { word: "사고", auto: "생각" },
+      { word: "눈", auto: "함박눈" },
+      { word: "배", auto: "선박" },
+      { word: "밤", auto: "한밤중" },
+      { word: "말", auto: "언어" },
+      { word: "다리", auto: "교량" },
+      { word: "사과", auto: "용서" },
+      { word: "병", auto: "질병" },
+      { word: "차", auto: "자동차" },
+      { word: "손", auto: "손가락" },
+      { word: "굴", auto: "동굴" },
+      { word: "바다", auto: "해양" },
+      { word: "시계", auto: "손목시계" },
+      { word: "구름", auto: "먹구름" },
+      { word: "의자", auto: "소파" },
+      { word: "편지", auto: "우편물" },
+      { word: "도서관", auto: "서점" },
+      { word: "학교", auto: "교실" },
+      { word: "친구", auto: "단짝" },
+      { word: "음악", auto: "노래" },
+      { word: "시장", auto: "전통시장" },
+      { word: "정원", auto: "화단" },
+      { word: "사막", auto: "오아시스" },
+      { word: "기타", auto: "통기타" },
+      { word: "무지개", auto: "쌍무지개" }
     ];
 
     const TEAM_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'];
-    const MODEL_NAME = 'gemini-2.5-flash';
+    const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
     const SESSION_KEY = 'hw_active_session_v1';
 
     let app = {
@@ -1081,7 +1117,7 @@
       myName: '',
       roomCode: '',
       dbUrl: '',
-      apiKey: localStorage.getItem('hw_gemini_api_key') || '',
+      apiKey: (localStorage.getItem('hw_gemini_api_key') || '').trim(),
       dbRef: null,
       roomData: null,
       hostSecretVisible: false,
@@ -1091,6 +1127,10 @@
       processingPendingId: null,
       penaltyLockKey: null
     };
+
+    function getCutoff(d) {
+      return Number(d && d.cutoffThreshold ? d.cutoffThreshold : 95);
+    }
 
     function saveSession() {
       const payload = JSON.stringify({
@@ -1243,12 +1283,75 @@
       return true;
     }
 
+    async function callGeminiJson(prompt, apiKeyToUse, temperature = 0.1) {
+      const key = (apiKeyToUse || '').trim();
+      if (!key) {
+        throw new Error('API 키 미입력');
+      }
+
+      let lastErr = '응답 없음';
+      for (const model of GEMINI_MODELS) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  temperature,
+                  responseMimeType: 'application/json'
+                }
+              })
+            }
+          );
+
+          if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            const msg = errBody?.error?.message || `HTTP ${res.status}`;
+            lastErr = `${res.status}: ${msg}`;
+            continue;
+          }
+
+          const data = await res.json();
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = rawText.replace(/```json|```/gi, '').trim();
+          return JSON.parse(cleaned);
+        } catch (err) {
+          lastErr = err.message || '네트워크 오류';
+        }
+      }
+      throw new Error(lastErr);
+    }
+
     async function createRoom() {
       const dbUrl = document.getElementById('host-db-url').value.trim();
       const apiKey = document.getElementById('host-api-key').value.trim();
       const mult = parseInt(document.getElementById('host-round-mult').value, 10);
+      const cutoff = parseInt(document.getElementById('host-cutoff').value, 10) || 95;
 
       if (!initFirebase(dbUrl)) return;
+      if (!apiKey) {
+        alert('실시간 유사도 채점을 위해 Gemini API 키를 입력해주세요.');
+        return;
+      }
+
+      const btn = document.getElementById('btn-create-room');
+      btn.disabled = true;
+      btn.textContent = 'AI 연결 확인 중...';
+
+      try {
+        await callGeminiJson('JSON으로 {"ok": true} 만 출력하세요.', apiKey, 0);
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = '방 생성하기';
+        alert(`Gemini API 키 연결에 실패했습니다.\n오류: ${e.message}\n\n키를 다시 확인해주세요.`);
+        return;
+      }
+
+      btn.disabled = false;
+      btn.textContent = '방 생성하기';
 
       localStorage.setItem('hw_firebase_db_url', app.dbUrl);
       localStorage.setItem('hw_gemini_api_key', apiKey);
@@ -1260,6 +1363,7 @@
       const initialRoom = {
         status: 'lobby',
         roundMultiplier: mult,
+        cutoffThreshold: cutoff,
         setterIndex: 0,
         attempt: 1,
         phase: 'select_word',
@@ -1384,6 +1488,7 @@
     // ================= 대기실 렌더링 =================
     function renderLobby() {
       const d = app.roomData;
+      const cutoff = getCutoff(d);
 
       document.getElementById('lobby-room-code').textContent = app.roomCode;
       document.getElementById('btn-copy-link').classList.toggle('hidden', !app.isHost);
@@ -1396,7 +1501,7 @@
         document.getElementById('lobby-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(inviteUrl)}`;
       }
 
-      document.getElementById('lobby-round-label').textContent = `${d.roundMultiplier || 1}라운드`;
+      document.getElementById('lobby-round-label').textContent = `${d.roundMultiplier || 1}라운드 · 컷오프 ${cutoff}%`;
       const teams = getSortedTeams();
       document.getElementById('lobby-player-count').textContent = `${teams.length} / 6팀`;
 
@@ -1473,11 +1578,18 @@
     // ================= 게임 화면 렌더링 =================
     function renderGame() {
       const d = app.roomData;
+      const cutoff = getCutoff(d);
       const teams = getSortedTeams();
       if (teams.length === 0) return;
 
       const setterTeam = teams[d.setterIndex % teams.length];
       const amISetter = !app.isHost && setterTeam && setterTeam.id === app.myId;
+
+      const topCutoffEl = document.getElementById('top-cutoff-select');
+      topCutoffEl.classList.toggle('hidden', !app.isHost);
+      if (app.isHost) {
+        topCutoffEl.value = String(cutoff);
+      }
 
       document.getElementById('top-btn-settings').classList.toggle('hidden', !app.isHost);
       document.getElementById('top-btn-leave').classList.toggle('hidden', !app.isHost);
@@ -1515,7 +1627,7 @@
       const currentHints = hintsArr.filter(h => h.attempt === d.attempt);
       const nonAutoCount = currentHints.filter(h => !h.isAutoReveal).length;
 
-      renderCenterBoard(d, setterTeam, amISetter, currentHints, nonAutoCount);
+      renderCenterBoard(d, setterTeam, amISetter, currentHints, nonAutoCount, cutoff);
 
       const secretValEl = document.getElementById('secret-box-val');
       if (!d.secretWord) {
@@ -1538,7 +1650,7 @@
           : `${setterTeam.name} 님이 제시어를 고르는 중`;
       } else if (d.phase === 'hinting') {
         if (d.cutoffTriggered) {
-          statusDesc.textContent = d.lastNote || '95.0% 이상 등장! 힌트 종료';
+          statusDesc.textContent = d.lastNote || `${cutoff.toFixed(1)}% 이상 등장! 힌트 종료`;
         } else {
           statusDesc.textContent = `${setterTeam.name} 님이 힌트를 입력하는 중`;
         }
@@ -1549,10 +1661,10 @@
       }
 
       updateTimerDisplay(d);
-      renderRightActionBox(d, setterTeam, amISetter, nonAutoCount);
+      renderRightActionBox(d, setterTeam, amISetter, nonAutoCount, cutoff);
     }
 
-    function renderCenterBoard(d, setterTeam, amISetter, currentHints, nonAutoCount) {
+    function renderCenterBoard(d, setterTeam, amISetter, currentHints, nonAutoCount, cutoff) {
       const container = document.getElementById('center-board-container');
 
       if (d.phase === 'select_word') {
@@ -1571,7 +1683,7 @@
         container.innerHTML = `
           <div class="board-head">
             <span>출제 ${setterTeam ? setterTeam.name : '-'}</span>
-            <span style="color: var(--text-sub);">${d.roundMultiplier}라운드</span>
+            <span style="color: var(--text-sub);">${d.roundMultiplier}라운드 · 컷오프 ${cutoff.toFixed(1)}%</span>
           </div>
           <div class="envelope-stage">
             <div class="envelope-caption">봉투</div>
@@ -1596,8 +1708,8 @@
       }
 
       const sortedCurrent = [...currentHints].sort((a, b) => b.score - a.score);
-      const highItems = sortedCurrent.filter(h => h.score >= 95.0 || h.isAutoReveal);
-      const lowItems = sortedCurrent.filter(h => !(h.score >= 95.0 || h.isAutoReveal));
+      const highItems = sortedCurrent.filter(h => h.score >= cutoff || h.isAutoReveal);
+      const lowItems = sortedCurrent.filter(h => !(h.score >= cutoff || h.isAutoReveal));
 
       const showCenterGuessBox = d.phase === 'judging' && !app.isHost && !amISetter;
       const mySub = showCenterGuessBox && d.submissions ? d.submissions[app.myId] : null;
@@ -1615,7 +1727,7 @@
             <div class="cutoff-zone">
               <div class="scale-axis">
                 <span>99.9</span>
-                <span>95.0</span>
+                <span style="color:#fca5a5;">${cutoff.toFixed(1)}</span>
               </div>
               <div class="zone-grid">
                 ${highItems.map((h, i) => `
@@ -1629,7 +1741,7 @@
 
             <div class="normal-zone">
               <div class="scale-axis">
-                <span>94.9</span>
+                <span>${(cutoff - 0.1).toFixed(1)}</span>
                 <span>0.0</span>
               </div>
               <div class="zone-grid">
@@ -1668,12 +1780,12 @@
 
         <div class="board-foot">
           <span>${d.lastNote || `힌트 ${nonAutoCount} / 10`}</span>
-          <span>${d.roundMultiplier}라운드</span>
+          <span>${d.roundMultiplier}라운드 · 컷오프 ${cutoff.toFixed(1)}%</span>
         </div>
       `;
     }
 
-    function renderRightActionBox(d, setterTeam, amISetter, nonAutoCount) {
+    function renderRightActionBox(d, setterTeam, amISetter, nonAutoCount, cutoff) {
       const box = document.getElementById('right-action-box');
       box.innerHTML = '';
 
@@ -1702,12 +1814,12 @@
         const isPending = Boolean(d.pendingHint);
         if (amISetter) {
           if (d.cutoffTriggered) {
-            box.innerHTML = `<div style="font-size:0.85rem; color:#fca5a5; font-weight:700;">95.0% 이상 등장으로 힌트 입력이 종료되었습니다.</div>`;
+            box.innerHTML = `<div style="font-size:0.85rem; color:#fca5a5; font-weight:700;">${cutoff.toFixed(1)}% 이상 등장으로 힌트 입력이 종료되었습니다.</div>`;
           } else {
             box.innerHTML = `
               <div style="font-size:0.8rem; color:var(--text-sub);">힌트 단어 입력 (${nonAutoCount}/10)</div>
               <div class="input-submit-row">
-                <input type="text" id="setter-hint-input" placeholder="${isPending ? '계산 중...' : '힌트 입력'}" ${isPending || nonAutoCount >= 10 ? 'disabled' : ''} onkeydown="if(event.key==='Enter') submitHintFromSetter()" />
+                <input type="text" id="setter-hint-input" placeholder="${isPending ? 'AI 채점 중...' : '힌트 입력'}" ${isPending || nonAutoCount >= 10 ? 'disabled' : ''} onkeydown="if(event.key==='Enter') submitHintFromSetter()" />
                 <button class="btn btn-purple" onclick="submitHintFromSetter()" ${isPending || nonAutoCount >= 10 ? 'disabled' : ''}>내기</button>
               </div>
             `;
@@ -1767,6 +1879,28 @@
       }
     }
 
+    async function hostChangeCutoff(newVal) {
+      if (!app.isHost || !app.dbRef || !app.roomData) return;
+      const numVal = Number(newVal) || 95;
+      const d = app.roomData;
+      const updates = {
+        cutoffThreshold: numVal,
+        lastNote: `⚙️ 교사가 컷오프 기준선을 ${numVal.toFixed(1)}%로 변경했습니다.`
+      };
+
+      if (d.phase === 'hinting' && !d.cutoffTriggered && d.hints) {
+        const currentHints = Object.values(d.hints).filter(h => h.attempt === d.attempt);
+        const alreadyHit = currentHints.find(h => h.score >= numVal);
+        if (alreadyHit) {
+          updates.cutoffTriggered = true;
+          updates.timerEndAt = null;
+          updates.lastNote = `⚙️ 컷오프 ${numVal.toFixed(1)}% 하향 적용 · [${alreadyHit.word} (${alreadyHit.score.toFixed(1)}%)] 기준 달성으로 힌트 종료`;
+        }
+      }
+
+      await app.dbRef.update(updates);
+    }
+
     function selectEnvelopeCard(idx) {
       app.selectedEnvIndex = idx;
       renderGame();
@@ -1812,7 +1946,7 @@
       const w = prompt('출제할 한국어 명사를 입력하세요:');
       if (!w || !w.trim()) return;
       app.dbRef.update({
-        secretWord: { word: w.trim(), auto: null, related: {} },
+        secretWord: { word: w.trim(), auto: null },
         phase: 'hinting',
         timerEndAt: Date.now() + 120 * 1000,
         timerRemaining: 120
@@ -1841,6 +1975,7 @@
     async function processPendingHintAsHost(pending) {
       app.processingPendingId = pending.id;
       const d = app.roomData;
+      const cutoff = getCutoff(d);
       const result = await calculateSimilarity(d.secretWord, pending.word);
 
       const newHint = {
@@ -1855,7 +1990,7 @@
         pendingHint: null,
         lastNote: `${pending.word} (${result.score.toFixed(1)}%) · ${result.source}`
       };
-      if (result.score >= 95.0) {
+      if (result.score >= cutoff) {
         updates.cutoffTriggered = true;
         updates.timerEndAt = null;
       }
@@ -1867,128 +2002,96 @@
       await app.dbRef.update(updates);
     }
 
-    // 3단계 하이브리드 유사도 채점 로직
+    // 힌트 제출 시마다 실시간 Gemini AI 유사도 판정
     async function calculateSimilarity(secretObj, hintWord) {
       const cleanHint = hintWord.trim();
       if (cleanHint === secretObj.word) {
-        return { score: 99.9, autoWord: secretObj.auto || '', source: '일치' };
+        return { score: 99.9, autoWord: secretObj.auto || '', source: '정답일치' };
       }
 
-      // 1단계: WORD_POOL 내장 사전 매칭
-      if (secretObj.related && secretObj.related[cleanHint] !== undefined) {
+      const prompt = `당신은 '히든 워드' 게임 심판 AI입니다.
+제시어: "${secretObj.word}"
+힌트 단어: "${cleanHint}"
+
+[채점 척도 - 95.0% 이상이면 힌트 입력이 즉시 종료(컷오프)됩니다]
+아래 4가지 기준 세트의 점수 비율과 95.0% 경계선을 절대 기준으로 삼아 채점하세요.
+
+1. 95.0 ~ 99.5% (핵심 행위 · 직접 하위유형 · 본질 구성원 · 대표 상징 수단):
+   - 제시어와 뜻이 같거나 핵심 행위인 말, 제시어의 본질을 공유하는 구체적 하위유형, 전형적인 상징 수단·현상, 동음이의어의 핵심 뜻
+   - [기준 예시]
+     · 여행 → 관광(99.0), 수학여행(97.0), 기차(95.0)
+     · 바다 → 파도(98.5), 해양(97.5), 물(96.0)
+     · 학교 → 학생(99.0), 선생님(98.0), 교복(97.0)
+     · 밤 → 한밤중(98.0), 야간(97.5), 군밤(97.5), 달(95.5)
+     · 대기 → 대기권(97.0), 줄(96.5), 열(96.5)
+
+2. 90.0 ~ 94.9% (파생 행위 주체(사람) · 축소된 유사 활동 · 주요 도구/속성):
+   - 행위 그 자체가 아니라 '~객/~자' 등 파생된 사람 명사, 규모가 작아진 유사 개념, 주요 도구·1차 상태어
+   - [기준 예시]
+     · 여행 → 관광객(94.0), 소풍(92.0)
+     · 학교 → 교과서(94.0), 칠판(93.0)
+     · 바다 → 바다사자(91.5), 갈매기(91.0)
+     · 밤 → 어둠(93.5), 잠(91.5)
+
+3. 80.0 ~ 89.9% (관용·비유 복합어 · 글자만 겹치는 다른 종 · 반의어):
+   - 글자가 겹치더라도 뜻이 달라진 비유·관용어나 별개의 생물종, 또는 핵심 반의어
+   - [기준 예시]
+     · 바다 → 피바다(88.0)
+     · 밤 → 너도밤나무(88.5), 낮(86.5)
+
+4. 50.0 ~ 79.9%: 간접적으로 연결되는 관련어
+5. 1.0 ~ 49.9%: 관련성이 낮은 단어
+
+위 기준 예시의 점수 감각과 경계선을 엄격히 따라 "${secretObj.word}"와 "${cleanHint}"의 유사도(1.0~99.9)를 JSON으로만 출력하세요.
+autoRevealWord에는 "${secretObj.word}"와 다른 한국어 명사 중 95.5~98.5% 수준의 핵심 연관어 1개를 적으세요.
+출력 형식: {"similarity": 95.0, "autoRevealWord": "연관단어"}`;
+
+      try {
+        const parsed = await callGeminiJson(prompt, app.apiKey, 0.1);
+        if (typeof parsed.similarity === 'number') {
+          const safeAuto = (parsed.autoRevealWord && parsed.autoRevealWord.trim() !== secretObj.word)
+            ? parsed.autoRevealWord.trim()
+            : (secretObj.auto || '');
+          return {
+            score: Math.min(99.9, Math.max(1.0, Number(parsed.similarity.toFixed(1)))),
+            autoWord: safeAuto,
+            source: 'AI 실시간 판정'
+          };
+        }
+      } catch (e) {
+        console.warn('AI 실시간 판정 실패:', e.message);
+        let hash = 0;
+        const combined = secretObj.word + ':' + cleanHint;
+        for (let i = 0; i < combined.length; i++) hash = (hash * 31 + combined.charCodeAt(i)) % 1000;
         return {
-          score: secretObj.related[cleanHint],
+          score: Number((38 + (hash % 420) / 10).toFixed(1)),
           autoWord: secretObj.auto || '',
-          source: '사전판정'
+          source: `기본판정 (${e.message})`
         };
       }
 
-      // 2단계: 사전에 없는 단어는 해당 제시어의 사전 데이터를 앵커로 제공해 Gemini AI 채점
-      if (app.apiKey) {
-        try {
-          const anchorEntries = secretObj.related
-            ? Object.entries(secretObj.related).slice(0, 6).map(([k, v]) => `${k}(${v}%)`).join(', ')
-            : '없음';
-
-          const prompt = `당신은 '히든 워드' 게임 심판 AI입니다.
-제시어: "${secretObj.word}", 입력된 힌트: "${cleanHint}".
-이 제시어의 기존 채점 기준표: [${anchorEntries}]
-
-[채점 규칙 - 95.0% 이상이 게임의 컷오프(힌트 종료) 기준입니다]
-1. 95.0 ~ 98.9%: 제시어와 뜻이 거의 같거나, 동음이의어·다의어의 핵심 뜻에 해당하는 직접 유의어·파생어 (예: '대기'->'열'/'줄'/'순서'/'대기권'/'기다림', '배'->'선박'/'복부', '사고'->'생각'/'차')
-2. 80.0 ~ 94.9%: 같은 상황이나 범주에서 바로 연상되는 밀접한 연관어
-3. 50.0 ~ 79.9%: 간접적으로 연결되는 관련어
-4. 1.0 ~ 49.9%: 관련성이 낮은 단어
-
-위 기준표와 일관되게 1.0~99.9 사이 유사도를 JSON으로만 출력하세요.
-autoRevealWord에는 제시어("${secretObj.word}")와 다른 한국어 명사 중 95.5~98.5% 수준의 핵심 연관어 1개를 적으세요.
-형식: {"similarity": 95.6, "autoRevealWord": "연관단어"}`;
-
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(app.apiKey)}`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
-              })
-            }
-          );
-          if (res.ok) {
-            const data = await res.json();
-            const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-            if (typeof parsed.similarity === 'number') {
-              const safeAuto = (parsed.autoRevealWord && parsed.autoRevealWord.trim() !== secretObj.word)
-                ? parsed.autoRevealWord.trim()
-                : (secretObj.auto || '');
-              return {
-                score: Math.min(99.9, Math.max(1.0, Number(parsed.similarity.toFixed(1)))),
-                autoWord: safeAuto,
-                source: 'AI판정'
-              };
-            }
-          }
-        } catch (e) {
-          console.warn('AI 채점 오류:', e);
-        }
-      }
-
-      // 3단계: API 키 미입력 또는 오프라인 폴백
-      let hash = 0;
-      const combined = secretObj.word + ':' + cleanHint;
-      for (let i = 0; i < combined.length; i++) hash = (hash * 31 + combined.charCodeAt(i)) % 1000;
-      return {
-        score: Number((38 + (hash % 420) / 10).toFixed(1)),
-        autoWord: secretObj.auto || '',
-        source: '기본판정'
-      };
+      return { score: 50.0, autoWord: secretObj.auto || '', source: '기본판정' };
     }
 
     async function resolvePenaltyWord(secretObj, usedWordsSet) {
       const secret = secretObj.word.trim();
-
-      if (secretObj.auto && secretObj.auto.trim() !== secret && !usedWordsSet.has(secretObj.auto.trim())) {
-        return secretObj.auto.trim();
-      }
-
-      if (secretObj.related) {
-        for (const [w, sc] of Object.entries(secretObj.related)) {
-          if (sc >= 95.0 && w.trim() !== secret && !usedWordsSet.has(w.trim())) {
-            return w.trim();
-          }
-        }
-      }
 
       if (app.apiKey) {
         try {
           const prompt = `한국어 단어 "${secret}"와 의미 유사도가 95.5%~98.5% 수준으로 매우 가까운 한국어 명사 1개만 JSON으로 출력하세요.
 절대 규칙: "${secret}" 자체나 "${secret}"이 그대로 포함된 낱말은 쓰지 마세요.
 형식: {"word": "핵심연관명사"}`;
-
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(app.apiKey)}`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
-              })
-            }
-          );
-          if (res.ok) {
-            const data = await res.json();
-            const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-            const candidate = (parsed.word || '').trim();
-            if (candidate && candidate !== secret) {
-              return candidate;
-            }
+          const parsed = await callGeminiJson(prompt, app.apiKey, 0.2);
+          const candidate = (parsed.word || '').trim();
+          if (candidate && candidate !== secret && !usedWordsSet.has(candidate)) {
+            return candidate;
           }
         } catch (e) { console.warn(e); }
       }
 
-      if (secretObj.auto && secretObj.auto.trim() !== secret) return secretObj.auto.trim();
+      if (secretObj.auto && secretObj.auto.trim() !== secret && !usedWordsSet.has(secretObj.auto.trim())) {
+        return secretObj.auto.trim();
+      }
       return '최상위 유의어';
     }
 
@@ -2159,7 +2262,9 @@ autoRevealWord에는 제시어("${secretObj.word}")와 다른 한국어 명사 �
     function openModal(id) {
       if (id === 'settings-modal' && app.roomData) {
         document.getElementById('modal-round-mult').value = app.roomData.roundMultiplier;
+        document.getElementById('modal-cutoff').value = String(getCutoff(app.roomData));
         document.getElementById('modal-api-key').value = app.apiKey;
+        document.getElementById('api-test-status').textContent = '';
       }
       document.getElementById(id).classList.add('open');
     }
@@ -2168,13 +2273,40 @@ autoRevealWord에는 제시어("${secretObj.word}")와 다른 한국어 명사 �
       document.getElementById(id).classList.remove('open');
     }
 
-    function saveHostModalSettings() {
+    async function saveHostModalSettings() {
       const mult = parseInt(document.getElementById('modal-round-mult').value, 10);
+      const cutoff = parseInt(document.getElementById('modal-cutoff').value, 10) || 95;
       const key = document.getElementById('modal-api-key').value.trim();
-      app.apiKey = key;
-      localStorage.setItem('hw_gemini_api_key', key);
-      if (app.dbRef) app.dbRef.update({ roundMultiplier: mult });
-      closeModal('settings-modal');
+      const statusEl = document.getElementById('api-test-status');
+      const saveBtn = document.getElementById('btn-save-settings');
+
+      if (!key) {
+        statusEl.style.color = '#f87171';
+        statusEl.textContent = '⚠️ Gemini API 키를 입력해주세요.';
+        return;
+      }
+
+      saveBtn.disabled = true;
+      statusEl.style.color = 'var(--purple-light)';
+      statusEl.textContent = '⏳ Gemini API 연결 확인 중...';
+
+      try {
+        await callGeminiJson('JSON으로 {"ok": true} 만 출력하세요.', key, 0);
+        app.apiKey = key;
+        localStorage.setItem('hw_gemini_api_key', key);
+        if (app.dbRef) {
+          await app.dbRef.update({ roundMultiplier: mult });
+          await hostChangeCutoff(cutoff);
+        }
+        statusEl.style.color = '#6ee7b7';
+        statusEl.textContent = '✅ API 연결 및 설정 저장 완료!';
+        setTimeout(() => closeModal('settings-modal'), 500);
+      } catch (e) {
+        statusEl.style.color = '#f87171';
+        statusEl.textContent = `❌ 연결 실패: ${e.message}`;
+      } finally {
+        saveBtn.disabled = false;
+      }
     }
 
     function leaveRoom() {
