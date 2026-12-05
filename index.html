@@ -274,3 +274,1850 @@
       padding: 0 20px;
       border-bottom: 1px solid var(--border-line);
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #15121a;
+      flex-shrink: 0;
+    }
+
+    .minimal-topbar-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #e5e7eb;
+    }
+
+    .minimal-topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .text-link-btn:hover { color: #fff; }
+
+    .arena-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 235px 1fr 285px;
+      gap: 14px;
+      padding: 14px 18px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 960px) {
+      #game-screen { height: auto; max-height: none; }
+      .arena-layout { grid-template-columns: 1fr; overflow: visible; }
+    }
+
+    /* 좌측: 모둠 목록 & 교사용 -/+ 버튼 */
+    .left-roster {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .roster-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .roster-item.setter {
+      border-color: rgba(167, 139, 250, 0.45);
+      background: rgba(124, 58, 237, 0.12);
+    }
+
+    .roster-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .roster-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag-mini {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #d1d5db;
+    }
+
+    .tag-mini.setter-tag {
+      background: rgba(124, 58, 237, 0.4);
+      color: #ddd6fe;
+    }
+
+    .roster-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 19px;
+    }
+
+    .roster-score {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #f9fafb;
+    }
+
+    .host-score-btns { display: flex; gap: 4px; }
+
+    .mini-adj-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid var(--border-line);
+      background: #262230;
+      color: #e5e7eb;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-adj-btn:hover { background: var(--purple); color: #fff; }
+
+    /* 중앙 보드 */
+    .center-board {
+      background: var(--bg-board);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .board-head {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border-line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #d1d5db;
+      flex-shrink: 0;
+    }
+
+    /* ================= 중앙 봉투 단어 선택 UI ================= */
+    .envelope-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      gap: 14px;
+      background: radial-gradient(circle at center, #262231 0%, #191620 100%);
+    }
+
+    .envelope-caption {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      letter-spacing: 1px;
+    }
+
+    .envelope-pocket {
+      position: relative;
+      width: min(100%, 440px);
+      padding: 18px 16px 22px;
+      background: linear-gradient(180deg, #16131f 0%, #1f1a2d 100%);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      border-radius: 8px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .envelope-pocket::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 54%;
+      background: linear-gradient(180deg, rgba(24, 20, 36, 0.45) 0%, rgba(15, 13, 24, 0.92) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 0 0 8px 8px;
+      pointer-events: none;
+    }
+
+    .env-cards-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .word-card {
+      width: 124px;
+      height: 82px;
+      background: linear-gradient(145deg, #43347d, #312561);
+      border: 2px solid var(--purple-card-border);
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.08), 0 8px 18px rgba(0, 0, 0, 0.45);
+      border-radius: 6px;
+      color: #f8fafc;
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      user-select: none;
+    }
+
+    @media (max-width: 500px) {
+      .word-card { width: 96px; height: 72px; font-size: 1.05rem; }
+    }
+
+    .word-card.selectable:hover {
+      transform: translateY(-5px);
+      border-color: #c4b5fd;
+    }
+
+    .word-card.selected {
+      transform: translateY(-8px) scale(1.04);
+      border-color: #fde047;
+      background: linear-gradient(145deg, #5b46a8, #423182);
+      box-shadow: inset 0 0 0 2px rgba(253, 224, 71, 0.4), 0 0 24px rgba(253, 224, 71, 0.45);
+    }
+
+    .word-card.sealed {
+      cursor: default;
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 1.4rem;
+    }
+
+    .envelope-footer-status {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ================= 중앙 유사도 보드 (상단 2열 컴팩트 그리드 + 하단 정답 입력창 공존) ================= */
+    .board-scale-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .hints-upper-area {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cutoff-zone {
+      background: rgba(124, 58, 237, 0.12);
+      border-bottom: 1px dashed rgba(220, 38, 38, 0.65);
+      padding: 10px 14px;
+      min-height: 54px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .normal-zone {
+      padding: 10px 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .scale-axis {
+      width: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-align: right;
+      flex-shrink: 0;
+      user-select: none;
+      padding-top: 2px;
+    }
+
+    .zone-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .zone-grid { grid-template-columns: 1fr; }
+    }
+
+    .sim-bar-high {
+      background: linear-gradient(90deg, #991b1b, #dc2626);
+      border: 1px solid rgba(252, 165, 165, 0.35);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    .sim-bar-normal {
+      background: linear-gradient(90deg, #322763, #433482);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      color: #f3f4f6;
+      padding: 7px 12px;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 중앙 중·하단부 정답 입력 패널 */
+    .inline-guess-dock {
+      margin: auto auto 22px auto;
+      width: min(92%, 460px);
+      background: rgba(18, 16, 25, 0.94);
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .inline-guess-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .inline-guess-input {
+      flex: 1;
+      padding: 12px 14px !important;
+      font-size: 1.15rem !important;
+      font-weight: 800;
+      text-align: center;
+      background: #231f2e !important;
+      border: 2px solid rgba(167, 139, 250, 0.5) !important;
+      border-radius: 9px !important;
+    }
+
+    .inline-guess-input:focus {
+      border-color: #fde047 !important;
+    }
+
+    .board-foot {
+      padding: 9px 16px;
+      border-top: 1px solid var(--border-line);
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* 우측 사이드바 */
+    .right-sidebar {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .secret-timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .secret-box {
+      background: #252030;
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 96px;
+    }
+
+    .secret-box-label {
+      font-size: 0.7rem;
+      color: var(--text-sub);
+      margin-bottom: 3px;
+    }
+
+    .secret-box-val {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    .timer-big {
+      font-size: 2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #f3f4f6;
+    }
+
+    .timer-big.urgent { color: #f87171; }
+
+    .round-meta-text {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      line-height: 1.45;
+      border-top: 1px solid var(--border-line);
+      padding-top: 10px;
+    }
+
+    .right-action-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-submit-row { display: flex; gap: 6px; }
+    .input-submit-row input { flex: 1; min-width: 0; }
+
+    .judge-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .judge-row {
+      background: #121017;
+      border: 1px solid var(--border-line);
+      border-radius: 7px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .judge-row.correct {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.15);
+    }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-line);
+      border-radius: 14px;
+      max-width: 500px;
+      width: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 인트로 포스터 (QR 스캔 접속 및 새로고침 복구 시 자동 생략) -->
+  <div id="intro-screen">
+    <div class="poster-frame">
+      <svg class="poster-svg" viewBox="0 0 900 900" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="bgGrad" cx="50%" cy="38%" r="65%">
+            <stop offset="0%" stop-color="#242e35" />
+            <stop offset="55%" stop-color="#13181c" />
+            <stop offset="100%" stop-color="#07090b" />
+          </radialGradient>
+          <radialGradient id="hoodGrad" cx="45%" cy="28%" r="60%">
+            <stop offset="0%" stop-color="#22262b" />
+            <stop offset="65%" stop-color="#111417" />
+            <stop offset="100%" stop-color="#07080a" />
+          </radialGradient>
+          <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="6" result="blur1" />
+            <feGaussianBlur stdDeviation="16" result="blur2" />
+            <feMerge>
+              <feMergeNode in="blur2" />
+              <feMergeNode in="blur1" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <linearGradient id="metalGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#f1f5f9" />
+            <stop offset="28%" stop-color="#cbd5e1" />
+            <stop offset="52%" stop-color="#64748b" />
+            <stop offset="78%" stop-color="#94a3b8" />
+            <stop offset="100%" stop-color="#475569" />
+          </linearGradient>
+          <pattern id="ledDots" width="8" height="8" patternUnits="userSpaceOnUse">
+            <circle cx="4" cy="4" r="2.7" fill="#38f2ff" />
+          </pattern>
+          <pattern id="scanlines" width="900" height="6" patternUnits="userSpaceOnUse">
+            <rect x="0" y="0" width="900" height="2" fill="rgba(56, 242, 255, 0.14)" />
+          </pattern>
+        </defs>
+        <rect width="900" height="900" fill="url(#bgGrad)" />
+        <path d="M 0,610 Q 150,555 290,585 L 610,585 Q 760,545 900,595 L 900,900 L 0,900 Z" fill="#0d1013" />
+        <path d="M 215,520 C 175,360 225,85 450,70 C 675,85 725,360 685,520 C 655,610 560,645 450,645 C 340,645 245,610 215,520 Z" fill="url(#hoodGrad)" />
+        <path d="M 275,455 C 255,320 295,145 450,135 C 605,145 645,320 625,455 C 595,525 520,545 450,545 C 380,545 305,525 275,455 Z" fill="#040507" />
+        <g filter="url(#cyanGlow)">
+          <path d="M 310,275 Q 368,288 424,335 Q 365,346 318,324 Z" fill="url(#ledDots)" />
+          <path d="M 575,260 Q 515,282 465,333 Q 525,342 568,315 Z" fill="url(#ledDots)" />
+          <path d="M 312,388 Q 438,448 585,372" fill="none" stroke="url(#ledDots)" stroke-width="14" stroke-linecap="round" />
+          <line x1="336" y1="382" x2="332" y2="414" stroke="url(#ledDots)" stroke-width="7" stroke-linecap="round" />
+          <line x1="366" y1="395" x2="362" y2="430" stroke="url(#ledDots)" stroke-width="7" stroke-linecap="round" />
+          <line x1="398" y1="404" x2="395" y2="444" stroke="url(#ledDots)" stroke-width="8" stroke-linecap="round" />
+          <line x1="432" y1="407" x2="431" y2="450" stroke="url(#ledDots)" stroke-width="8" stroke-linecap="round" />
+          <line x1="466" y1="404" x2="468" y2="445" stroke="url(#ledDots)" stroke-width="8" stroke-linecap="round" />
+          <line x1="500" y1="395" x2="504" y2="432" stroke="url(#ledDots)" stroke-width="7" stroke-linecap="round" />
+          <line x1="534" y1="382" x2="539" y2="414" stroke="url(#ledDots)" stroke-width="7" stroke-linecap="round" />
+        </g>
+        <rect x="240" y="230" width="420" height="240" fill="url(#scanlines)" />
+        <g transform="translate(835, 72)">
+          <polygon points="-14,22 -28,68 -10,56 0,68 -2,22" fill="#991b1b" />
+          <polygon points="14,22 28,68 10,56 0,68 2,22" fill="#b91c1c" />
+          <circle cx="0" cy="0" r="28" fill="#b91c1c" />
+        </g>
+        <text x="450" y="642" text-anchor="middle" fill="#cbd5e1" font-family="Georgia, serif" font-size="34" font-weight="700" letter-spacing="6">THE</text>
+        <text x="450" y="742" text-anchor="middle" fill="url(#metalGrad)" font-family="Impact, sans-serif" font-size="96" font-weight="900" letter-spacing="3">JANGNAE'S PLAN</text>
+      </svg>
+      <div class="poster-start-bar">
+        <button class="poster-start-btn" onclick="dismissIntro()">START GAME</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 입장 화면 -->
+  <section id="entry-screen">
+    <div style="text-align: center;">
+      <span style="font-size: 0.75rem; font-weight: 800; color: var(--purple-light); letter-spacing: 1.5px;">THE JANGNAE'S PLAN</span>
+      <h2 id="entry-title" style="font-size: 1.35rem; margin-top: 4px;">히든 워드</h2>
+    </div>
+
+    <div class="entry-tabs" id="entry-tabs">
+      <button class="entry-tab active" id="tab-host" onclick="switchEntryTab('host')">👑 방 만들기 (교사)</button>
+      <button class="entry-tab" id="tab-join" onclick="switchEntryTab('join')">📱 모둠 참가 (태블릿)</button>
+    </div>
+
+    <div id="panel-host" style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="field-group">
+        <label>Firebase Realtime Database URL</label>
+        <input type="text" id="host-db-url" placeholder="https://프로젝트명-default-rtdb.firebaseio.com" />
+      </div>
+      <div class="field-group">
+        <label>Gemini API 키 (선생님 노트북에만 입력)</label>
+        <input type="password" id="host-api-key" placeholder="AIzaSy..." />
+      </div>
+      <div class="field-group">
+        <label>라운드 배율</label>
+        <select id="host-round-mult">
+          <option value="1" selected>1라운드 (1배)</option>
+          <option value="2">2라운드 (2배)</option>
+        </select>
+      </div>
+      <button class="btn btn-purple" style="padding: 12px;" onclick="createRoom()">방 생성하기</button>
+    </div>
+
+    <div id="panel-join" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="field-group" id="join-db-group">
+        <label>서버 주소</label>
+        <input type="text" id="join-db-url" />
+      </div>
+      <div class="field-group" id="join-room-group">
+        <label>방 코드 (4자리)</label>
+        <input type="text" id="join-room-code" maxlength="4" />
+      </div>
+      <div class="field-group">
+        <label>모둠 이름</label>
+        <input type="text" id="join-team-name" maxlength="10" placeholder="예: 1모둠" onkeydown="if(event.key==='Enter') joinRoom()" />
+      </div>
+      <button class="btn btn-purple" style="padding: 12px;" onclick="joinRoom()">대기실 입장</button>
+    </div>
+  </section>
+
+  <!-- 3. 대기실(로비) -->
+  <section id="lobby-screen" class="hidden">
+    <div class="lobby-topbar" id="lobby-topbar">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 0.85rem; color: var(--text-sub); font-weight: 700;">방 코드</span>
+        <strong id="lobby-room-code" style="font-size: 1.25rem; letter-spacing: 3px; color: var(--purple-light);">----</strong>
+        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem;" onclick="copyInviteLink()">초대 링크 복사</button>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn" onclick="openModal('settings-modal')">방 설정</button>
+        <button class="btn" onclick="leaveRoom()">나가기</button>
+      </div>
+    </div>
+
+    <div class="lobby-main-grid" id="lobby-main-grid">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px;">
+          <h2 style="font-size: 1.45rem;">참가 모둠 <span id="lobby-player-count" style="color: var(--text-sub);">0 / 6팀</span></h2>
+          <span id="lobby-round-label" style="font-size: 0.85rem; color: var(--text-sub);">1라운드</span>
+        </div>
+
+        <div class="slots-grid" id="lobby-slots-grid"></div>
+
+        <div class="emoji-bar">
+          <button class="emoji-btn" onclick="sendReaction('😄')">😄</button>
+          <button class="emoji-btn" onclick="sendReaction('😆')">😆</button>
+          <button class="emoji-btn" onclick="sendReaction('😉')">😉</button>
+          <button class="emoji-btn" onclick="sendReaction('🥳')">🥳</button>
+          <button class="emoji-btn" onclick="sendReaction('🤔')">🤔</button>
+          <button class="emoji-btn" onclick="sendReaction('🔥')">🔥</button>
+        </div>
+
+        <div style="margin-top: 20px; text-align: center;">
+          <button id="btn-start-game" class="btn btn-purple" style="width: 100%; max-width: 340px; padding: 14px; font-size: 1.05rem;" onclick="hostStartGame()">게임 시작</button>
+          <p id="waiting-host-msg" class="hidden" style="color: var(--text-sub); font-size: 0.9rem; font-weight: 700;">선생님이 게임을 시작할 때까지 잠시 기다려주세요...</p>
+        </div>
+      </div>
+
+      <div class="qr-card" id="lobby-qr-card">
+        <span style="font-size: 0.82rem; font-weight: 800; color: var(--purple-light);">QR 코드 입장</span>
+        <img id="lobby-qr-img" src="" alt="QR" />
+        <span style="font-size: 0.76rem; color: var(--text-sub);">태블릿 카메라로 스캔 후<br />모둠 이름만 입력</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 게임 화면 (3단 미니멀 레이아웃) -->
+  <section id="game-screen" class="hidden">
+    <header class="minimal-topbar">
+      <div class="minimal-topbar-title">히든 워드</div>
+      <div class="minimal-topbar-links">
+        <button class="text-link-btn" onclick="openModal('rules-modal')">규칙</button>
+        <button class="text-link-btn hidden" id="top-btn-settings" onclick="openModal('settings-modal')">설정</button>
+        <button class="text-link-btn hidden" id="top-btn-leave" onclick="leaveRoom()">나가기</button>
+      </div>
+    </header>
+
+    <div class="arena-layout">
+      <!-- 좌측: 모둠 목록 & 교사용 -/+ 버튼 -->
+      <aside class="left-roster" id="left-roster"></aside>
+
+      <!-- 중앙: 봉투 선택 / 유사도 보드 + 중·하단 정답 입력창 -->
+      <main class="center-board" id="center-board-container"></main>
+
+      <!-- 우측: 상태 요약 카드 + 역할별 보조 제어 영역 -->
+      <aside class="right-sidebar">
+        <div class="status-card">
+          <div class="secret-timer-row">
+            <div class="secret-box" id="secret-box-wrap" style="cursor: pointer;" onclick="onSecretBoxClick()">
+              <div class="secret-box-label" id="secret-box-label">히든 워드</div>
+              <div class="secret-box-val" id="secret-box-val">?</div>
+            </div>
+            <div style="text-align: right;">
+              <div id="right-role-badge" style="font-size: 0.78rem; font-weight: 800; color: var(--purple-light); margin-bottom: 2px;">관전</div>
+              <div class="timer-big" id="right-timer">02:00</div>
+            </div>
+          </div>
+
+          <div class="round-meta-text" id="right-status-desc">
+            출제 모둠이 제시어를 고르는 중입니다.
+          </div>
+        </div>
+
+        <div class="right-action-box" id="right-action-box"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 설정 모달 -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>방 설정</h3>
+        <button class="btn" style="padding: 4px 9px;" onclick="closeModal('settings-modal')">✕</button>
+      </div>
+      <div class="field-group">
+        <label>라운드 배율</label>
+        <select id="modal-round-mult">
+          <option value="1">1라운드 (1배)</option>
+          <option value="2">2라운드 (2배)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Gemini API 키</label>
+        <input type="password" id="modal-api-key" />
+      </div>
+      <button class="btn btn-purple" onclick="saveHostModalSettings()">저장</button>
+    </div>
+  </div>
+
+  <!-- 규칙 모달 -->
+  <div class="modal-backdrop" id="rules-modal">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>히든 워드 규칙</h3>
+        <button class="btn" style="padding: 4px 9px;" onclick="closeModal('rules-modal')">✕</button>
+      </div>
+      <ul style="display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; color: var(--text-sub); line-height: 1.5; padding-left: 16px;">
+        <li>출제 모둠은 봉투의 5장 카드 중 1개의 히든 워드를 고릅니다.</li>
+        <li>2분 동안 최대 10개의 힌트를 입력하며, 유사도 <strong>95.0% 이상</strong>이 나오면 힌트가 즉시 종료됩니다.</li>
+        <li>시간 내에 95.0% 이상을 못 넘기면 페널티로 <strong>95% 이상 핵심 연관어</strong>가 자동 공개됩니다.</li>
+        <li>맞힌 모둠은 +1점(2라운드 +2점)을 얻고, 전원 오답 시 출제 모둠이 차수별 방어 점수(1/2/3점)를 얻습니다.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const WORD_POOL = [
+      { word: "나무", auto: "소나무", related: { "소나무": 96.5, "단풍": 84.5, "뿌리": 82.0, "버섯": 82.0, "삼투압": 48.5, "바람": 78.5, "물": 78.5, "숲": 92.4 } },
+      { word: "질문", auto: "물음", related: { "물음": 99.8, "궁금증": 92.5, "물음표": 84.5, "호기심": 84.5, "대답": 91.0 } },
+      { word: "도로", auto: "길", related: { "길": 99.5, "자동차": 96.5, "버스": 96.5, "아스팔트": 89.0, "신호등": 88.4 } },
+      { word: "목욕탕", auto: "목욕", related: { "목욕": 99.5, "샤워": 97.2, "청결": 85.5, "온천": 91.0, "사우나": 94.2 } },
+      { word: "대기", auto: "대기권", related: { "대기권": 96.0, "공기": 92.0, "층": 91.5, "열": 95.5, "순서": 95.5, "기다림": 94.0 } },
+      { word: "사고", auto: "차량사고", related: { "차": 96.8, "뇌": 95.5, "지능": 92.5, "자동차": 91.5, "인공지능": 68.5, "생각": 96.2 } },
+      { word: "눈", auto: "함박눈", related: { "함박눈": 97.2, "시력": 88.5, "안경": 84.0, "겨울": 91.0, "눈사람": 90.5 } },
+      { word: "배", auto: "선박", related: { "선박": 96.5, "항해": 88.0, "과일": 86.5, "사과": 84.0, "복통": 85.4 } },
+      { word: "밤", auto: "한밤중", related: { "한밤중": 97.0, "새벽": 89.5, "달": 86.0, "도토리": 87.5, "군밤": 91.0 } },
+      { word: "말", auto: "언어", related: { "언어": 96.2, "대화": 91.0, "경마": 88.0, "당나귀": 89.4, "조랑말": 93.0 } },
+      { word: "다리", auto: "육교", related: { "육교": 95.8, "무릎": 89.0, "발목": 88.4, "한강": 85.5, "교량": 96.0 } },
+      { word: "사과", auto: "용서", related: { "용서": 95.4, "반성": 88.5, "과일": 91.2, "배": 84.0 } },
+      { word: "병", auto: "질병", related: { "질병": 96.8, "감기": 88.0, "병원": 89.5, "유리병": 94.0, "물병": 92.5 } },
+      { word: "차", auto: "자동차", related: { "자동차": 97.5, "운전": 89.0, "도로": 86.5, "녹차": 92.0, "홍차": 91.5 } },
+      { word: "손", auto: "손가락", related: { "손가락": 95.6, "손바닥": 94.2, "장갑": 86.0, "손님": 91.0 } },
+      { word: "굴", auto: "동굴", related: { "동굴": 96.4, "터널": 89.0, "조개": 87.0, "석화": 93.0 } },
+      { word: "바다", auto: "해변", related: { "해변": 97.0, "파도": 95.5, "강": 85.0, "물고기": 78.5 } },
+      { word: "시계", auto: "손목시계", related: { "손목시계": 96.8, "알람": 91.2, "시간": 89.5 } },
+      { word: "구름", auto: "먹구름", related: { "먹구름": 96.5, "하늘": 88.4, "비": 84.2 } },
+      { word: "의자", auto: "소파", related: { "소파": 95.8, "책상": 89.0, "앉다": 86.5 } },
+      { word: "편지", auto: "우편물", related: { "우편물": 96.2, "우체통": 91.5, "우표": 89.0 } },
+      { word: "도서관", auto: "서점", related: { "서점": 95.4, "책": 91.2, "독서": 88.5 } },
+      { word: "학교", auto: "교실", related: { "교실": 96.0, "선생님": 91.5, "학생": 92.0 } },
+      { word: "친구", auto: "단짝", related: { "단짝": 97.2, "우정": 92.4, "반친구": 91.0 } },
+      { word: "음악", auto: "노래", related: { "노래": 96.4, "멜로디": 91.0, "악기": 88.5 } },
+      { word: "시장", auto: "전통시장", related: { "전통시장": 97.0, "마트": 91.5, "시청": 86.5 } },
+      { word: "정원", auto: "화단", related: { "화단": 96.0, "꽃": 91.5, "마당": 89.2 } },
+      { word: "사막", auto: "오아시스", related: { "오아시스": 95.4, "모래": 92.5, "낙타": 90.0 } },
+      { word: "기타", auto: "통기타", related: { "통기타": 97.6, "악기": 91.0, "나머지": 82.0 } },
+      { word: "무지개", auto: "쌍무지개", related: { "쌍무지개": 97.8, "비": 87.5, "일곱색깔": 91.0 } }
+    ];
+
+    const TEAM_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'];
+    const MODEL_NAME = 'gemini-3.5-flash-lite';
+    const SESSION_KEY = 'hw_active_session_v1';
+
+    let app = {
+      isHost: false,
+      myId: 'p_' + Math.random().toString(36).substring(2, 9),
+      myName: '',
+      roomCode: '',
+      dbUrl: '',
+      apiKey: localStorage.getItem('hw_gemini_api_key') || '',
+      dbRef: null,
+      roomData: null,
+      hostSecretVisible: false,
+      hostJudgeSet: new Set(),
+      selectedEnvIndex: null,
+      localTimerInterval: null,
+      processingPendingId: null,
+      penaltyLockKey: null
+    };
+
+    function saveSession() {
+      const payload = JSON.stringify({
+        isHost: app.isHost,
+        myId: app.myId,
+        myName: app.myName,
+        roomCode: app.roomCode,
+        dbUrl: app.dbUrl
+      });
+      try {
+        sessionStorage.setItem(SESSION_KEY, payload);
+        localStorage.setItem(SESSION_KEY, payload);
+      } catch (e) { /* ignore */ }
+    }
+
+    function loadSavedSession() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearSession() {
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(SESSION_KEY);
+      } catch (e) { /* ignore */ }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const savedDb = localStorage.getItem('hw_firebase_db_url') || '';
+      document.getElementById('host-db-url').value = savedDb;
+      document.getElementById('host-api-key').value = app.apiKey;
+
+      const params = new URLSearchParams(window.location.search);
+      const qRoom = params.get('room');
+      const qDb = params.get('db');
+
+      // 1) 새로고침 시 기존 접속 세션 자동 복구
+      const saved = loadSavedSession();
+      if (saved && saved.roomCode && saved.dbUrl) {
+        // QR URL 파라미터가 없는 일반 새로고침이거나, 같은 방 번호인 경우 즉시 복구
+        if (!qRoom || qRoom === saved.roomCode) {
+          const restored = await tryRestoreSession(saved);
+          if (restored) return;
+        }
+      }
+
+      // 2) QR 코드로 처음 접속한 학생 화면
+      if (qRoom && qDb) {
+        const intro = document.getElementById('intro-screen');
+        if (intro) intro.remove();
+
+        switchEntryTab('join');
+        document.getElementById('entry-tabs').classList.add('hidden');
+        document.getElementById('join-db-group').classList.add('hidden');
+        document.getElementById('join-room-group').classList.add('hidden');
+
+        document.getElementById('join-db-url').value = qDb;
+        document.getElementById('join-room-code').value = qRoom;
+        document.getElementById('entry-title').textContent = `방 ${qRoom} · 모둠 입장`;
+        document.getElementById('join-team-name').focus();
+      }
+    });
+
+    async function tryRestoreSession(saved) {
+      try {
+        if (!initFirebase(saved.dbUrl)) return false;
+        const ref = firebase.database().ref(`rooms/${saved.roomCode}`);
+        const snap = await ref.once('value');
+        if (!snap.exists()) {
+          clearSession();
+          return false;
+        }
+
+        const data = snap.val();
+        // 학생인데 강퇴되었거나 팀 데이터가 없으면 복구 중단
+        if (!saved.isHost) {
+          if (!data.teams || !data.teams[saved.myId]) {
+            clearSession();
+            return false;
+          }
+        }
+
+        const intro = document.getElementById('intro-screen');
+        if (intro) intro.remove();
+
+        app.isHost = Boolean(saved.isHost);
+        app.myId = saved.myId;
+        app.myName = saved.myName;
+        app.roomCode = saved.roomCode;
+        app.dbRef = ref;
+
+        subscribeRoom();
+        return true;
+      } catch (e) {
+        console.warn('세션 복구 실패:', e);
+        return false;
+      }
+    }
+
+    function dismissIntro() {
+      const el = document.getElementById('intro-screen');
+      if (!el) return;
+      el.classList.add('fade-out');
+      setTimeout(() => el.remove(), 450);
+    }
+
+    function switchEntryTab(mode) {
+      document.getElementById('tab-host').classList.toggle('active', mode === 'host');
+      document.getElementById('tab-join').classList.toggle('active', mode === 'join');
+      document.getElementById('panel-host').classList.toggle('hidden', mode !== 'host');
+      document.getElementById('panel-join').classList.toggle('hidden', mode !== 'join');
+    }
+
+    function initFirebase(dbUrl) {
+      const cleanUrl = dbUrl.trim().replace(/\/$/, '');
+      if (!cleanUrl.startsWith('https://')) {
+        alert('올바른 Firebase Realtime Database URL(https://...)을 입력해주세요.');
+        return false;
+      }
+      if (!firebase.apps.length) {
+        firebase.initializeApp({ databaseURL: cleanUrl });
+      }
+      app.dbUrl = cleanUrl;
+      return true;
+    }
+
+    async function createRoom() {
+      const dbUrl = document.getElementById('host-db-url').value.trim();
+      const apiKey = document.getElementById('host-api-key').value.trim();
+      const mult = parseInt(document.getElementById('host-round-mult').value, 10);
+
+      if (!initFirebase(dbUrl)) return;
+
+      localStorage.setItem('hw_firebase_db_url', app.dbUrl);
+      localStorage.setItem('hw_gemini_api_key', apiKey);
+      app.apiKey = apiKey;
+      app.isHost = true;
+      app.myName = '교사';
+      app.roomCode = String(Math.floor(1000 + Math.random() * 9000));
+
+      const initialRoom = {
+        status: 'lobby',
+        roundMultiplier: mult,
+        setterIndex: 0,
+        attempt: 1,
+        phase: 'select_word',
+        envelopes: pickFiveWords(),
+        secretWord: null,
+        hints: [],
+        pendingHint: null,
+        cutoffTriggered: false,
+        timerEndAt: null,
+        timerRemaining: 120,
+        teams: {},
+        submissions: {},
+        reactions: {},
+        lastNote: ''
+      };
+
+      app.dbRef = firebase.database().ref(`rooms/${app.roomCode}`);
+      await app.dbRef.set(initialRoom);
+      saveSession();
+      subscribeRoom();
+    }
+
+    async function joinRoom() {
+      const dbUrl = document.getElementById('join-db-url').value.trim();
+      const code = document.getElementById('join-room-code').value.trim();
+      const teamName = document.getElementById('join-team-name').value.trim();
+
+      if (!initFirebase(dbUrl)) return;
+      if (code.length !== 4 || !teamName) {
+        alert('방 코드와 모둠 이름을 모두 입력해주세요.');
+        return;
+      }
+
+      app.isHost = false;
+      app.roomCode = code;
+      app.myName = teamName;
+      app.dbRef = firebase.database().ref(`rooms/${app.roomCode}`);
+
+      const snap = await app.dbRef.once('value');
+      if (!snap.exists()) {
+        alert('존재하지 않는 방입니다.');
+        return;
+      }
+
+      const data = snap.val();
+      const existingTeams = data.teams ? Object.values(data.teams) : [];
+      if (existingTeams.length >= 6) {
+        alert('최대 6모둠까지 입장 가능합니다.');
+        return;
+      }
+
+      const color = TEAM_COLORS[existingTeams.length % TEAM_COLORS.length];
+      await app.dbRef.child(`teams/${app.myId}`).set({
+        id: app.myId,
+        name: teamName,
+        score: 0,
+        color,
+        joinedAt: Date.now()
+      });
+
+      saveSession();
+      subscribeRoom();
+    }
+
+    function subscribeRoom() {
+      document.getElementById('entry-screen').classList.add('hidden');
+
+      app.dbRef.on('value', (snap) => {
+        if (!snap.exists()) {
+          clearSession();
+          alert('방이 종료되었습니다.');
+          location.href = window.location.pathname;
+          return;
+        }
+        const prevPhase = app.roomData ? app.roomData.phase : null;
+        app.roomData = snap.val();
+
+        if (!app.isHost && (!app.roomData.teams || !app.roomData.teams[app.myId])) {
+          clearSession();
+          alert('방에서 퇴장되었습니다.');
+          location.href = window.location.pathname;
+          return;
+        }
+
+        if (prevPhase !== app.roomData.phase) {
+          app.selectedEnvIndex = null;
+        }
+
+        if (app.isHost && app.roomData.pendingHint && app.roomData.pendingHint.id !== app.processingPendingId) {
+          processPendingHintAsHost(app.roomData.pendingHint);
+        }
+
+        if (app.roomData.status === 'lobby') {
+          document.getElementById('lobby-screen').classList.remove('hidden');
+          document.getElementById('game-screen').classList.add('hidden');
+          renderLobby();
+        } else {
+          document.getElementById('lobby-screen').classList.add('hidden');
+          document.getElementById('game-screen').classList.remove('hidden');
+          renderGame();
+        }
+      });
+    }
+
+    // ================= 대기실 렌더링 =================
+    function renderLobby() {
+      const d = app.roomData;
+
+      document.getElementById('lobby-topbar').classList.toggle('hidden', !app.isHost);
+      document.getElementById('lobby-qr-card').classList.toggle('hidden', !app.isHost);
+      document.getElementById('lobby-main-grid').classList.toggle('student-view', !app.isHost);
+
+      if (app.isHost) {
+        document.getElementById('lobby-room-code').textContent = app.roomCode;
+        const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${app.roomCode}&db=${encodeURIComponent(app.dbUrl)}`;
+        document.getElementById('lobby-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(inviteUrl)}`;
+      }
+
+      document.getElementById('lobby-round-label').textContent = `${d.roundMultiplier}라운드`;
+      const teams = getSortedTeams();
+      document.getElementById('lobby-player-count').textContent = `${teams.length} / 6팀`;
+
+      const grid = document.getElementById('lobby-slots-grid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < 6; i++) {
+        const team = teams[i];
+        const slot = document.createElement('div');
+        if (team) {
+          const isMe = team.id === app.myId;
+          slot.className = `player-slot ${isMe ? 'me' : ''}`;
+          const reaction = d.reactions && d.reactions[team.id];
+          const showEmoji = reaction && (Date.now() - reaction.ts < 2500);
+
+          slot.innerHTML = `
+            <div style="display:flex; align-items:center; gap:9px; font-weight:800;">
+              <span class="color-dot" style="background:${team.color}"></span>
+              <span>${team.name}</span>
+              ${isMe ? '<span class="tag-mini">나</span>' : ''}
+            </div>
+            ${app.isHost ? `<button class="btn" style="padding:3px 7px; font-size:0.75rem;" onclick="kickTeam('${team.id}')">✕</button>` : ''}
+            ${showEmoji ? `<span class="floating-emoji">${reaction.emoji}</span>` : ''}
+          `;
+        } else {
+          slot.className = 'player-slot empty';
+          slot.innerHTML = `<span>+ 빈 자리</span>`;
+        }
+        grid.appendChild(slot);
+      }
+
+      document.getElementById('btn-start-game').classList.toggle('hidden', !app.isHost);
+      document.getElementById('waiting-host-msg').classList.toggle('hidden', app.isHost);
+    }
+
+    function copyInviteLink() {
+      const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${app.roomCode}&db=${encodeURIComponent(app.dbUrl)}`;
+      navigator.clipboard.writeText(inviteUrl);
+      alert('초대 링크가 복사되었습니다.');
+    }
+
+    function sendReaction(emoji) {
+      if (app.isHost) return;
+      app.dbRef.child(`reactions/${app.myId}`).set({ emoji, ts: Date.now() });
+    }
+
+    function kickTeam(teamId) {
+      if (app.isHost) app.dbRef.child(`teams/${teamId}`).remove();
+    }
+
+    function hostStartGame() {
+      if (!app.isHost) return;
+      const teams = getSortedTeams();
+      if (teams.length < 2) {
+        alert('최소 2개 모둠 이상 입장해야 시작할 수 있습니다.');
+        return;
+      }
+      app.penaltyLockKey = null;
+      app.dbRef.update({
+        status: 'playing',
+        setterIndex: 0,
+        attempt: 1,
+        phase: 'select_word',
+        envelopes: pickFiveWords(),
+        secretWord: null,
+        hints: [],
+        pendingHint: null,
+        cutoffTriggered: false,
+        submissions: {},
+        lastNote: ''
+      });
+    }
+
+    // ================= 게임 화면 렌더링 =================
+    function renderGame() {
+      const d = app.roomData;
+      const teams = getSortedTeams();
+      const setterTeam = teams[d.setterIndex % teams.length];
+      const amISetter = !app.isHost && setterTeam && setterTeam.id === app.myId;
+
+      document.getElementById('top-btn-settings').classList.toggle('hidden', !app.isHost);
+      document.getElementById('top-btn-leave').classList.toggle('hidden', !app.isHost);
+
+      // 1. 좌측: 모둠 목록 + 교사용 - / + 점수 버튼
+      const rosterEl = document.getElementById('left-roster');
+      rosterEl.innerHTML = '';
+      teams.forEach((t) => {
+        const isSetter = setterTeam && t.id === setterTeam.id;
+        const isMe = t.id === app.myId;
+        const item = document.createElement('div');
+        item.className = `roster-item ${isSetter ? 'setter' : ''}`;
+        item.innerHTML = `
+          <div class="roster-top">
+            <div class="roster-name-wrap">
+              <span class="color-dot" style="background:${t.color};"></span>
+              <span>${t.name}</span>
+              ${isMe ? '<span class="tag-mini">나</span>' : ''}
+            </div>
+            ${isSetter ? '<span class="tag-mini setter-tag">출제자</span>' : ''}
+          </div>
+          <div class="roster-bottom">
+            <span class="roster-score">${t.score}</span>
+            ${app.isHost ? `
+              <div class="host-score-btns">
+                <button class="mini-adj-btn" onclick="hostAdjustScore('${t.id}', -1)" title="1점 감점">-</button>
+                <button class="mini-adj-btn" onclick="hostAdjustScore('${t.id}', 1)" title="1점 가점">+</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        rosterEl.appendChild(item);
+      });
+
+      const hintsArr = d.hints ? Object.values(d.hints) : [];
+      const currentHints = hintsArr.filter(h => h.attempt === d.attempt);
+      const nonAutoCount = currentHints.filter(h => !h.isAutoReveal).length;
+
+      // 2. 중앙 보드 렌더링
+      renderCenterBoard(d, setterTeam, amISetter, currentHints, nonAutoCount);
+
+      // 3. 우측 상단 상태 카드
+      const secretValEl = document.getElementById('secret-box-val');
+      if (!d.secretWord) {
+        secretValEl.textContent = d.phase === 'select_word' && amISetter ? '고르는 중' : '?';
+      } else if (amISetter || d.phase === 'round_end' || (app.isHost && app.hostSecretVisible)) {
+        secretValEl.textContent = d.secretWord.word;
+      } else {
+        secretValEl.textContent = app.isHost ? '👁️ 보기' : '?';
+      }
+
+      const roleBadge = document.getElementById('right-role-badge');
+      if (app.isHost) roleBadge.textContent = '진행자';
+      else if (amISetter) roleBadge.textContent = d.phase === 'select_word' ? '출제 모드 · 고르기' : '출제 차례';
+      else roleBadge.textContent = '맞히는 차례';
+
+      const statusDesc = document.getElementById('right-status-desc');
+      if (d.phase === 'select_word') {
+        statusDesc.textContent = amISetter
+          ? '봉투에서 히든 워드를 고르십시오.'
+          : `${setterTeam.name} 님이 제시어를 고르는 중`;
+      } else if (d.phase === 'hinting') {
+        if (d.cutoffTriggered) {
+          statusDesc.textContent = d.lastNote || '95.0% 이상 등장! 힌트 종료';
+        } else {
+          statusDesc.textContent = `${setterTeam.name} 님이 힌트를 입력하는 중`;
+        }
+      } else if (d.phase === 'judging') {
+        statusDesc.textContent = '각 모둠이 최종 정답을 제출하는 중';
+      } else {
+        statusDesc.textContent = d.lastNote || '라운드 종료';
+      }
+
+      updateTimerDisplay(d);
+      renderRightActionBox(d, setterTeam, amISetter, nonAutoCount);
+    }
+
+    // 중앙 보드: [봉투 선택] 또는 [상단 힌트 보드 + 중·하단 정답 입력창]
+    function renderCenterBoard(d, setterTeam, amISetter, currentHints, nonAutoCount) {
+      const container = document.getElementById('center-board-container');
+
+      if (d.phase === 'select_word') {
+        const envs = d.envelopes || [];
+        const topRow = envs.slice(0, 3);
+        const bottomRow = envs.slice(3, 5);
+
+        const renderCard = (item, idx) => {
+          if (amISetter) {
+            const isSel = app.selectedEnvIndex === idx;
+            return `<div class="word-card selectable ${isSel ? 'selected' : ''}" onclick="selectEnvelopeCard(${idx})">${item.word}</div>`;
+          }
+          return `<div class="word-card sealed">?</div>`;
+        };
+
+        container.innerHTML = `
+          <div class="board-head">
+            <span>출제 ${setterTeam ? setterTeam.name : '-'}</span>
+            <span style="color: var(--text-sub);">${d.roundMultiplier}라운드</span>
+          </div>
+          <div class="envelope-stage">
+            <div class="envelope-caption">봉투</div>
+            <div class="envelope-pocket">
+              <div class="env-cards-row">
+                ${topRow.map((item, i) => renderCard(item, i)).join('')}
+              </div>
+              <div class="env-cards-row">
+                ${bottomRow.map((item, i) => renderCard(item, i + 3)).join('')}
+              </div>
+            </div>
+            <div class="envelope-footer-status">
+              ${amISetter
+                ? (app.selectedEnvIndex !== null
+                    ? `선택된 단어: <strong style="color:#fde047;">${envs[app.selectedEnvIndex].word}</strong>`
+                    : '◻ 카드를 눌러 선택하세요')
+                : `⏳ ${setterTeam.name} 모둠이 히든 워드를 고르는 중...`}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const sortedCurrent = [...currentHints].sort((a, b) => b.score - a.score);
+      const highItems = sortedCurrent.filter(h => h.score >= 95.0 || h.isAutoReveal);
+      const lowItems = sortedCurrent.filter(h => !(h.score >= 95.0 || h.isAutoReveal));
+
+      const showCenterGuessBox = d.phase === 'judging' && !app.isHost && !amISetter;
+      const mySub = showCenterGuessBox && d.submissions ? d.submissions[app.myId] : null;
+      const existingInput = document.getElementById('center-guess-input');
+      const prevVal = existingInput ? existingInput.value : (mySub ? mySub.answer : '');
+
+      container.innerHTML = `
+        <div class="board-head">
+          <span>출제 ${setterTeam ? setterTeam.name : '-'}</span>
+          <span style="color: var(--text-sub);">${d.attempt}차 · ${d.attempt * d.roundMultiplier}점</span>
+        </div>
+
+        <div class="board-scale-body">
+          <div class="hints-upper-area">
+            <div class="cutoff-zone">
+              <div class="scale-axis">
+                <span>99.9</span>
+                <span>95.0</span>
+              </div>
+              <div class="zone-grid">
+                ${highItems.map((h, i) => `
+                  <div class="sim-bar-high">
+                    <span>${h.isAutoReveal ? '⚡ ' : (i + 1) + ' \u00A0'}${h.word}</span>
+                    <span>${h.score.toFixed(1)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="normal-zone">
+              <div class="scale-axis">
+                <span>94.9</span>
+                <span>0.0</span>
+              </div>
+              <div class="zone-grid">
+                ${lowItems.map((h, i) => `
+                  <div class="sim-bar-normal">
+                    <span>${highItems.length + i + 1} &nbsp;${h.word}</span>
+                    <span>${h.score.toFixed(1)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          ${showCenterGuessBox ? `
+            <div class="inline-guess-dock">
+              <div style="font-size:0.86rem; font-weight:800; color:var(--purple-light);">
+                ✍️ 위 힌트를 보고 히든 워드 정답을 입력하세요
+              </div>
+              <div class="inline-guess-row">
+                <input
+                  type="text"
+                  id="center-guess-input"
+                  class="inline-guess-input"
+                  value="${prevVal}"
+                  placeholder="정답 입력"
+                  onkeydown="if(event.key==='Enter') submitCenterGuessAnswer()"
+                />
+                <button class="btn btn-emerald" style="padding:0 20px; font-size:0.98rem;" onclick="submitCenterGuessAnswer()">
+                  ${mySub ? '수정 제출' : '정답 제출'}
+                </button>
+              </div>
+              ${mySub ? `<div style="font-size:0.82rem; color:#6ee7b7; font-weight:700;">제출 완료: <strong>${mySub.answer}</strong></div>` : ''}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="board-foot">
+          <span>${d.lastNote || `힌트 ${nonAutoCount} / 10`}</span>
+          <span>${d.roundMultiplier}라운드</span>
+        </div>
+      `;
+    }
+
+    // 우측 하단 역할별 보조 제어 영역
+    function renderRightActionBox(d, setterTeam, amISetter, nonAutoCount) {
+      const box = document.getElementById('right-action-box');
+      box.innerHTML = '';
+
+      if (d.phase === 'select_word') {
+        if (amISetter) {
+          box.innerHTML = `
+            <div style="font-size:0.84rem; color:var(--text-sub); line-height:1.45;">
+              카드를 눌러 고르고 <strong>[고르기]</strong>로 정합니다.
+            </div>
+            <button class="btn btn-crimson" style="padding:13px; font-size:1rem;" ${app.selectedEnvIndex === null ? 'disabled' : ''} onclick="confirmSetterWord()">
+              고르기
+            </button>
+          `;
+        } else if (app.isHost) {
+          box.innerHTML = `
+            <div style="font-size:0.82rem; color:var(--text-sub);">출제 모둠 선택 대기 중</div>
+            <button class="btn" onclick="hostCustomWord()">직접 제시어 입력</button>
+          `;
+        } else {
+          box.innerHTML = `<div style="font-size:0.84rem; color:var(--text-sub); text-align:center;">제시어를 기다리십시오.</div>`;
+        }
+        return;
+      }
+
+      if (d.phase === 'hinting') {
+        const isPending = Boolean(d.pendingHint);
+        if (amISetter) {
+          if (d.cutoffTriggered) {
+            box.innerHTML = `<div style="font-size:0.85rem; color:#fca5a5; font-weight:700;">95.0% 이상 등장으로 힌트 입력이 종료되었습니다.</div>`;
+          } else {
+            box.innerHTML = `
+              <div style="font-size:0.8rem; color:var(--text-sub);">힌트 단어 입력 (${nonAutoCount}/10)</div>
+              <div class="input-submit-row">
+                <input type="text" id="setter-hint-input" placeholder="${isPending ? '계산 중...' : '힌트 입력'}" ${isPending || nonAutoCount >= 10 ? 'disabled' : ''} onkeydown="if(event.key==='Enter') submitHintFromSetter()" />
+                <button class="btn btn-purple" onclick="submitHintFromSetter()" ${isPending || nonAutoCount >= 10 ? 'disabled' : ''}>내기</button>
+              </div>
+            `;
+          }
+        } else if (app.isHost) {
+          box.innerHTML = `
+            <button class="btn" onclick="hostToggleTimer()">${d.timerEndAt ? '⏸ 타이머 정지' : '▶ 타이머 시작'}</button>
+            ${nonAutoCount >= 10 && !d.cutoffTriggered ? `<button class="btn btn-crimson" onclick="hostTriggerAutoReveal(false)">자동 공개 발동</button>` : ''}
+            <button class="btn btn-purple" onclick="hostGoToJudging()">정답 제출·채점으로 →</button>
+          `;
+        } else {
+          box.innerHTML = `<div style="font-size:0.84rem; color:var(--text-sub); text-align:center;">제시어를 추리하십시오.</div>`;
+        }
+        return;
+      }
+
+      if (d.phase === 'judging') {
+        if (amISetter) {
+          box.innerHTML = `<div style="font-size:0.84rem; color:var(--text-sub); text-align:center;">다른 모둠들이 정답을 입력하고 있습니다.</div>`;
+        } else if (!app.isHost) {
+          const mySub = d.submissions && d.submissions[app.myId];
+          box.innerHTML = `
+            <div style="font-size:0.84rem; color:${mySub ? '#6ee7b7' : 'var(--text-sub)'}; text-align:center; font-weight:700;">
+              ${mySub ? `제출됨: ${mySub.answer}` : '중앙 하단 칸에 정답을 적으세요.'}
+            </div>
+          `;
+        } else {
+          const guessTeams = getSortedTeams().filter(t => t.id !== setterTeam.id);
+          box.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.8rem; font-weight:800;">정답 모둠 선택</span>
+              <button class="text-link-btn" onclick="hostBackToHinting()">← 힌트</button>
+            </div>
+            <div class="judge-list">
+              ${guessTeams.map(t => {
+                const sub = d.submissions && d.submissions[t.id];
+                const isCorrect = app.hostJudgeSet.has(t.id);
+                return `
+                  <div class="judge-row ${isCorrect ? 'correct' : ''}" onclick="toggleJudgeTeam('${t.id}')">
+                    <span><strong>${t.name}</strong>: ${sub ? sub.answer : '-'}</span>
+                    <span>${isCorrect ? '⭕' : '❌'}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <button class="btn btn-purple" onclick="hostConfirmJudging()">채점 확정</button>
+          `;
+        }
+        return;
+      }
+
+      if (d.phase === 'round_end') {
+        box.innerHTML = `
+          <div style="font-size:0.9rem; font-weight:800; color:#fde047; text-align:center;">정답: ${d.secretWord.word}</div>
+          ${app.isHost ? `<button class="btn btn-purple" onclick="hostNextTurn()">다음 출제자 →</button>` : ''}
+        `;
+      }
+    }
+
+    function selectEnvelopeCard(idx) {
+      app.selectedEnvIndex = idx;
+      renderGame();
+    }
+
+    function confirmSetterWord() {
+      if (app.selectedEnvIndex === null) return;
+      const picked = app.roomData.envelopes[app.selectedEnvIndex];
+      app.selectedEnvIndex = null;
+      app.dbRef.update({
+        secretWord: picked,
+        phase: 'hinting',
+        timerEndAt: Date.now() + 120 * 1000,
+        timerRemaining: 120
+      });
+    }
+
+    function submitCenterGuessAnswer() {
+      const input = document.getElementById('center-guess-input');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) {
+        alert('정답 단어를 입력해주세요.');
+        return;
+      }
+      app.dbRef.child(`submissions/${app.myId}`).set({ answer: val, ts: Date.now() });
+    }
+
+    async function hostAdjustScore(teamId, delta) {
+      if (!app.isHost || !app.roomData || !app.roomData.teams[teamId]) return;
+      const cur = app.roomData.teams[teamId].score || 0;
+      const next = Math.max(0, cur + delta);
+      await app.dbRef.child(`teams/${teamId}/score`).set(next);
+    }
+
+    function onSecretBoxClick() {
+      if (!app.isHost || !app.roomData || !app.roomData.secretWord) return;
+      app.hostSecretVisible = !app.hostSecretVisible;
+      renderGame();
+    }
+
+    function hostCustomWord() {
+      const w = prompt('출제할 한국어 명사를 입력하세요:');
+      if (!w || !w.trim()) return;
+      app.dbRef.update({
+        secretWord: { word: w.trim(), auto: null, related: {} },
+        phase: 'hinting',
+        timerEndAt: Date.now() + 120 * 1000,
+        timerRemaining: 120
+      });
+    }
+
+    function submitHintFromSetter() {
+      const input = document.getElementById('setter-hint-input');
+      const word = input.value.trim();
+      if (!word) return;
+
+      const existing = app.roomData.hints ? Object.values(app.roomData.hints) : [];
+      if (existing.some(h => h.word === word)) {
+        alert('이미 제시한 힌트입니다.');
+        return;
+      }
+
+      app.dbRef.child('pendingHint').set({
+        id: 'h_' + Date.now(),
+        word,
+        attempt: app.roomData.attempt
+      });
+      input.value = '';
+    }
+
+    async function processPendingHintAsHost(pending) {
+      app.processingPendingId = pending.id;
+      const d = app.roomData;
+      const result = await calculateSimilarity(d.secretWord, pending.word);
+
+      const newHint = {
+        word: pending.word,
+        score: result.score,
+        attempt: pending.attempt,
+        isAutoReveal: false,
+        ts: Date.now()
+      };
+
+      const updates = { pendingHint: null };
+      if (result.score >= 95.0) {
+        updates.cutoffTriggered = true;
+        updates.timerEndAt = null;
+      }
+      if (result.autoWord && result.autoWord !== d.secretWord.word && !d.secretWord.auto) {
+        updates['secretWord/auto'] = result.autoWord;
+      }
+
+      await app.dbRef.child('hints').push(newHint);
+      await app.dbRef.update(updates);
+    }
+
+    async function calculateSimilarity(secretObj, hintWord) {
+      const cleanHint = hintWord.trim();
+      if (cleanHint === secretObj.word) return { score: 99.9, autoWord: secretObj.auto || '' };
+
+      if (app.apiKey) {
+        try {
+          const prompt = `당신은 '히든 워드' 게임 심판 AI입니다.
+제시어: "${secretObj.word}", 힌트: "${cleanHint}".
+동음이의어·다의어('대기'->열/순서/대기권, '사고'->차/뇌/생각 등)와 직접 파생어(소나무->나무 96.5%, 물음->질문 99.8%)를 폭넓게 인정해 1.0~99.9 사이 유사도를 JSON으로만 답하세요.
+단, autoRevealWord는 반드시 제시어("${secretObj.word}")와 다른 한국어 명사여야 하며 유사도 95.5~98.5% 수준의 핵심 연관어 1개를 적으세요.
+형식: {"similarity": 91.5, "autoRevealWord": "연관단어"}`;
+
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(app.apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+              })
+            }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+            if (typeof parsed.similarity === 'number') {
+              const safeAuto = (parsed.autoRevealWord && parsed.autoRevealWord.trim() !== secretObj.word)
+                ? parsed.autoRevealWord.trim()
+                : (secretObj.auto || '');
+              return {
+                score: Math.min(99.9, Math.max(1.0, Number(parsed.similarity.toFixed(1)))),
+                autoWord: safeAuto
+              };
+            }
+          }
+        } catch (e) { console.warn(e); }
+      }
+
+      if (secretObj.related && secretObj.related[cleanHint] !== undefined) {
+        return { score: secretObj.related[cleanHint], autoWord: secretObj.auto || '' };
+      }
+
+      let hash = 0;
+      const combined = secretObj.word + ':' + cleanHint;
+      for (let i = 0; i < combined.length; i++) hash = (hash * 31 + combined.charCodeAt(i)) % 1000;
+      return { score: Number((38 + (hash % 420) / 10).toFixed(1)), autoWord: secretObj.auto || '' };
+    }
+
+    async function resolvePenaltyWord(secretObj, usedWordsSet) {
+      const secret = secretObj.word.trim();
+
+      if (secretObj.auto && secretObj.auto.trim() !== secret && !usedWordsSet.has(secretObj.auto.trim())) {
+        return secretObj.auto.trim();
+      }
+
+      if (secretObj.related) {
+        for (const [w, sc] of Object.entries(secretObj.related)) {
+          if (sc >= 95.0 && w.trim() !== secret && !usedWordsSet.has(w.trim())) {
+            return w.trim();
+          }
+        }
+      }
+
+      if (app.apiKey) {
+        try {
+          const prompt = `한국어 단어 "${secret}"와 의미 유사도가 95.5%~98.5% 수준으로 매우 가까운 한국어 명사 1개만 JSON으로 출력하세요.
+절대 규칙: "${secret}" 자체나 "${secret}"이 그대로 포함된 낱말은 쓰지 마세요.
+형식: {"word": "핵심연관명사"}`;
+
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(app.apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+              })
+            }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+            const candidate = (parsed.word || '').trim();
+            if (candidate && candidate !== secret) {
+              return candidate;
+            }
+          }
+        } catch (e) { console.warn(e); }
+      }
+
+      if (secretObj.auto && secretObj.auto.trim() !== secret) return secretObj.auto.trim();
+      return '최상위 유의어';
+    }
+
+    async function hostTriggerAutoReveal(fromTimeout = false) {
+      const d = app.roomData;
+      if (!app.isHost || !d || !d.secretWord || d.cutoffTriggered) return;
+
+      const existingHints = d.hints ? Object.values(d.hints) : [];
+      const usedSet = new Set(existingHints.map(h => h.word.trim()));
+
+      await app.dbRef.update({
+        cutoffTriggered: true,
+        timerEndAt: null,
+        timerRemaining: 0
+      });
+
+      const penaltyWord = await resolvePenaltyWord(d.secretWord, usedSet);
+      const penaltyScore = Number((95.5 + Math.random() * 2.5).toFixed(1));
+
+      await app.dbRef.child('hints').push({
+        word: penaltyWord,
+        score: penaltyScore,
+        attempt: d.attempt,
+        isAutoReveal: true,
+        ts: Date.now()
+      });
+
+      if (fromTimeout) {
+        await app.dbRef.update({
+          lastNote: `⏰ 시간 초과 페널티 · 95%+ 연관어 [${penaltyWord}] 자동 공개`
+        });
+      }
+    }
+
+    function hostToggleTimer() {
+      const d = app.roomData;
+      if (d.timerEndAt) {
+        const rem = Math.max(0, Math.ceil((d.timerEndAt - Date.now()) / 1000));
+        app.dbRef.update({ timerEndAt: null, timerRemaining: rem });
+      } else {
+        const rem = d.timerRemaining > 0 ? d.timerRemaining : 120;
+        app.dbRef.update({ timerEndAt: Date.now() + rem * 1000 });
+      }
+    }
+
+    function updateTimerDisplay(d) {
+      clearInterval(app.localTimerInterval);
+      const el = document.getElementById('right-timer');
+
+      const renderTick = () => {
+        let sec = d.timerRemaining ?? 120;
+        if (d.timerEndAt) {
+          sec = Math.max(0, Math.ceil((d.timerEndAt - Date.now()) / 1000));
+        }
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        el.textContent = `${m}:${s}`;
+        el.classList.toggle('urgent', sec <= 20 && d.phase === 'hinting');
+
+        if (
+          app.isHost &&
+          d.phase === 'hinting' &&
+          d.timerEndAt &&
+          !d.cutoffTriggered &&
+          sec <= 0
+        ) {
+          const lockKey = `${app.roomCode}_${d.setterIndex}_${d.attempt}`;
+          if (app.penaltyLockKey !== lockKey) {
+            app.penaltyLockKey = lockKey;
+            hostTriggerAutoReveal(true);
+          }
+        }
+      };
+
+      renderTick();
+      if (d.timerEndAt) {
+        app.localTimerInterval = setInterval(renderTick, 500);
+      }
+    }
+
+    function hostGoToJudging() {
+      app.hostJudgeSet.clear();
+      app.dbRef.update({ phase: 'judging', timerEndAt: null, submissions: {} });
+    }
+
+    function hostBackToHinting() {
+      app.dbRef.update({ phase: 'hinting' });
+    }
+
+    function toggleJudgeTeam(teamId) {
+      if (app.hostJudgeSet.has(teamId)) app.hostJudgeSet.delete(teamId);
+      else app.hostJudgeSet.add(teamId);
+      renderGame();
+    }
+
+    async function hostConfirmJudging() {
+      const d = app.roomData;
+      const teams = getSortedTeams();
+      const setterTeam = teams[d.setterIndex % teams.length];
+      const mult = d.roundMultiplier;
+
+      if (app.hostJudgeSet.size > 0) {
+        const winners = [];
+        for (const tid of app.hostJudgeSet) {
+          const t = d.teams[tid];
+          if (t) {
+            winners.push(t.name);
+            await app.dbRef.child(`teams/${tid}/score`).set((t.score || 0) + 1 * mult);
+          }
+        }
+        await app.dbRef.update({
+          phase: 'round_end',
+          lastNote: `${d.attempt}차 · ${winners.join(', ')} 정답 (+${1 * mult})`
+        });
+        return;
+      }
+
+      const reward = d.attempt * mult;
+      await app.dbRef.child(`teams/${setterTeam.id}/score`).set((setterTeam.score || 0) + reward);
+      const note = `${d.attempt}차 · 아무도 못 맞힘 · 출제자 +${reward}`;
+
+      if (d.attempt < 3) {
+        await app.dbRef.update({
+          attempt: d.attempt + 1,
+          phase: 'hinting',
+          cutoffTriggered: false,
+          timerEndAt: Date.now() + 120 * 1000,
+          timerRemaining: 120,
+          submissions: {},
+          lastNote: note
+        });
+      } else {
+        await app.dbRef.update({
+          phase: 'round_end',
+          lastNote: note
+        });
+      }
+    }
+
+    function hostNextTurn() {
+      const d = app.roomData;
+      const teams = getSortedTeams();
+      app.hostSecretVisible = false;
+      app.penaltyLockKey = null;
+      app.dbRef.update({
+        setterIndex: (d.setterIndex + 1) % teams.length,
+        attempt: 1,
+        phase: 'select_word',
+        envelopes: pickFiveWords(),
+        secretWord: null,
+        hints: [],
+        pendingHint: null,
+        cutoffTriggered: false,
+        submissions: {},
+        lastNote: ''
+      });
+    }
+
+    function getSortedTeams() {
+      if (!app.roomData || !app.roomData.teams) return [];
+      return Object.values(app.roomData.teams).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    }
+
+    function pickFiveWords() {
+      return [...WORD_POOL].sort(() => Math.random() - 0.5).slice(0, 5);
+    }
+
+    function openModal(id) {
+      if (id === 'settings-modal' && app.roomData) {
+        document.getElementById('modal-round-mult').value = app.roomData.roundMultiplier;
+        document.getElementById('modal-api-key').value = app.apiKey;
+      }
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function saveHostModalSettings() {
+      const mult = parseInt(document.getElementById('modal-round-mult').value, 10);
+      const key = document.getElementById('modal-api-key').value.trim();
+      app.apiKey = key;
+      localStorage.setItem('hw_gemini_api_key', key);
+      if (app.dbRef) app.dbRef.update({ roundMultiplier: mult });
+      closeModal('settings-modal');
+    }
+
+    function leaveRoom() {
+      clearSession();
+      if (app.dbRef) {
+        if (app.isHost) app.dbRef.remove();
+        else app.dbRef.child(`teams/${app.myId}`).remove();
+      }
+      location.href = window.location.pathname;
+    }
+  </script>
+</body>
+</html>
