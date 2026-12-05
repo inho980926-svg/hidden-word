@@ -61,8 +61,8 @@
 
     .poster-frame {
       position: relative;
-      width: min(92vw, 88vh, 620px);
-      aspect-ratio: 1 / 1;
+      width: min(92vw, 84vh, 600px);
+      height: min(92vw, 84vh, 600px);
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
@@ -94,6 +94,18 @@
     }
 
     .poster-start-btn:hover { background: #0891b2; color: #fff; }
+
+    /* 재연결 상태 배너 */
+    #reconnecting-banner {
+      background: rgba(124, 58, 237, 0.2);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      color: #ddd6fe;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: center;
+    }
 
     /* ================= 공통 UI 요소 ================= */
     .btn {
@@ -872,6 +884,8 @@
       <h2 id="entry-title" style="font-size: 1.35rem; margin-top: 4px;">히든 워드</h2>
     </div>
 
+    <div id="reconnecting-banner" class="hidden">⏳ 기존 방에 다시 연결하는 중입니다...</div>
+
     <div class="entry-tabs" id="entry-tabs">
       <button class="entry-tab active" id="tab-host" onclick="switchEntryTab('host')">👑 방 만들기 (교사)</button>
       <button class="entry-tab" id="tab-join" onclick="switchEntryTab('join')">📱 모둠 참가 (태블릿)</button>
@@ -919,10 +933,10 @@
       <div style="display: flex; align-items: center; gap: 10px;">
         <span style="font-size: 0.85rem; color: var(--text-sub); font-weight: 700;">방 코드</span>
         <strong id="lobby-room-code" style="font-size: 1.25rem; letter-spacing: 3px; color: var(--purple-light);">----</strong>
-        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem;" onclick="copyInviteLink()">초대 링크 복사</button>
+        <button class="btn" id="btn-copy-link" style="padding: 5px 10px; font-size: 0.8rem;" onclick="copyInviteLink()">초대 링크 복사</button>
       </div>
       <div style="display: flex; gap: 8px;">
-        <button class="btn" onclick="openModal('settings-modal')">방 설정</button>
+        <button class="btn" id="btn-lobby-settings" onclick="openModal('settings-modal')">방 설정</button>
         <button class="btn" onclick="leaveRoom()">나가기</button>
       </div>
     </div>
@@ -1124,6 +1138,27 @@
       } catch (e) { /* ignore */ }
     }
 
+    function setupQrJoinUI(qRoom, qDb) {
+      const intro = document.getElementById('intro-screen');
+      if (intro) intro.remove();
+
+      switchEntryTab('join');
+      document.getElementById('entry-tabs').classList.add('hidden');
+      document.getElementById('join-db-group').classList.add('hidden');
+      document.getElementById('join-room-group').classList.add('hidden');
+
+      document.getElementById('join-db-url').value = qDb;
+      document.getElementById('join-room-code').value = qRoom;
+      document.getElementById('entry-title').textContent = `방 ${qRoom} · 모둠 입장`;
+    }
+
+    function onceWithTimeout(ref, ms = 5000) {
+      return Promise.race([
+        ref.once('value'),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Firebase timeout')), ms))
+      ]);
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       const savedDb = localStorage.getItem('hw_firebase_db_url') || '';
       document.getElementById('host-db-url').value = savedDb;
@@ -1133,45 +1168,44 @@
       const qRoom = params.get('room');
       const qDb = params.get('db');
 
-      // 1) 새로고침 시 기존 접속 세션 자동 복구
+      if (qRoom && qDb) {
+        setupQrJoinUI(qRoom, qDb);
+      }
+
+      // 새로고침 시 기존 접속 세션 자동 복구 (화면이 비지 않도록 entry-screen 위에서 연결 진행)
       const saved = loadSavedSession();
       if (saved && saved.roomCode && saved.dbUrl) {
-        // QR URL 파라미터가 없는 일반 새로고침이거나, 같은 방 번호인 경우 즉시 복구
         if (!qRoom || qRoom === saved.roomCode) {
+          const intro = document.getElementById('intro-screen');
+          if (intro) intro.remove();
+
+          const banner = document.getElementById('reconnecting-banner');
+          if (banner) banner.classList.remove('hidden');
+
           const restored = await tryRestoreSession(saved);
+          if (banner) banner.classList.add('hidden');
           if (restored) return;
         }
       }
 
-      // 2) QR 코드로 처음 접속한 학생 화면
       if (qRoom && qDb) {
-        const intro = document.getElementById('intro-screen');
-        if (intro) intro.remove();
-
-        switchEntryTab('join');
-        document.getElementById('entry-tabs').classList.add('hidden');
-        document.getElementById('join-db-group').classList.add('hidden');
-        document.getElementById('join-room-group').classList.add('hidden');
-
-        document.getElementById('join-db-url').value = qDb;
-        document.getElementById('join-room-code').value = qRoom;
-        document.getElementById('entry-title').textContent = `방 ${qRoom} · 모둠 입장`;
         document.getElementById('join-team-name').focus();
       }
     });
 
     async function tryRestoreSession(saved) {
       try {
+        if (typeof firebase === 'undefined') return false;
         if (!initFirebase(saved.dbUrl)) return false;
+
         const ref = firebase.database().ref(`rooms/${saved.roomCode}`);
-        const snap = await ref.once('value');
+        const snap = await onceWithTimeout(ref, 5000);
         if (!snap.exists()) {
           clearSession();
           return false;
         }
 
         const data = snap.val();
-        // 학생인데 강퇴되었거나 팀 데이터가 없으면 복구 중단
         if (!saved.isHost) {
           if (!data.teams || !data.teams[saved.myId]) {
             clearSession();
@@ -1179,15 +1213,15 @@
           }
         }
 
-        const intro = document.getElementById('intro-screen');
-        if (intro) intro.remove();
-
         app.isHost = Boolean(saved.isHost);
         app.myId = saved.myId;
         app.myName = saved.myName;
         app.roomCode = saved.roomCode;
         app.dbRef = ref;
+        app.roomData = data;
 
+        // 첫 화면을 즉시 렌더링해 검정 화면 방지
+        applyRoomSnapshot(data);
         subscribeRoom();
         return true;
       } catch (e) {
@@ -1211,6 +1245,10 @@
     }
 
     function initFirebase(dbUrl) {
+      if (typeof firebase === 'undefined') {
+        alert('Firebase 스크립트를 불러오지 못했습니다. 인터넷 연결을 확인 후 새로고침해주세요.');
+        return false;
+      }
       const cleanUrl = dbUrl.trim().replace(/\/$/, '');
       if (!cleanUrl.startsWith('https://')) {
         alert('올바른 Firebase Realtime Database URL(https://...)을 입력해주세요.');
@@ -1259,6 +1297,7 @@
       app.dbRef = firebase.database().ref(`rooms/${app.roomCode}`);
       await app.dbRef.set(initialRoom);
       saveSession();
+      applyRoomSnapshot(initialRoom);
       subscribeRoom();
     }
 
@@ -1278,7 +1317,7 @@
       app.myName = teamName;
       app.dbRef = firebase.database().ref(`rooms/${app.roomCode}`);
 
-      const snap = await app.dbRef.once('value');
+      const snap = await onceWithTimeout(app.dbRef, 6000);
       if (!snap.exists()) {
         alert('존재하지 않는 방입니다.');
         return;
@@ -1292,21 +1331,60 @@
       }
 
       const color = TEAM_COLORS[existingTeams.length % TEAM_COLORS.length];
-      await app.dbRef.child(`teams/${app.myId}`).set({
+      const newTeamObj = {
         id: app.myId,
         name: teamName,
         score: 0,
         color,
         joinedAt: Date.now()
-      });
+      };
+      await app.dbRef.child(`teams/${app.myId}`).set(newTeamObj);
+
+      data.teams = data.teams || {};
+      data.teams[app.myId] = newTeamObj;
 
       saveSession();
+      applyRoomSnapshot(data);
       subscribeRoom();
     }
 
-    function subscribeRoom() {
-      document.getElementById('entry-screen').classList.add('hidden');
+    function applyRoomSnapshot(data) {
+      if (!data) return;
+      const prevPhase = app.roomData ? app.roomData.phase : null;
+      app.roomData = data;
 
+      if (!app.isHost && (!app.roomData.teams || !app.roomData.teams[app.myId])) {
+        clearSession();
+        alert('방에서 퇴장되었습니다.');
+        location.href = window.location.pathname;
+        return;
+      }
+
+      if (prevPhase !== app.roomData.phase) {
+        app.selectedEnvIndex = null;
+      }
+
+      if (app.isHost && app.roomData.pendingHint && app.roomData.pendingHint.id !== app.processingPendingId) {
+        processPendingHintAsHost(app.roomData.pendingHint);
+      }
+
+      if (app.roomData.status === 'lobby') {
+        renderLobby();
+        document.getElementById('lobby-screen').classList.remove('hidden');
+        document.getElementById('game-screen').classList.add('hidden');
+      } else {
+        renderGame();
+        document.getElementById('lobby-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+      }
+
+      // 실제 게임/대기실 화면이 먼저 표시된 뒤 입장 화면을 숨김 (검정 화면 방지)
+      const intro = document.getElementById('intro-screen');
+      if (intro) intro.remove();
+      document.getElementById('entry-screen').classList.add('hidden');
+    }
+
+    function subscribeRoom() {
       app.dbRef.on('value', (snap) => {
         if (!snap.exists()) {
           clearSession();
@@ -1314,32 +1392,10 @@
           location.href = window.location.pathname;
           return;
         }
-        const prevPhase = app.roomData ? app.roomData.phase : null;
-        app.roomData = snap.val();
-
-        if (!app.isHost && (!app.roomData.teams || !app.roomData.teams[app.myId])) {
-          clearSession();
-          alert('방에서 퇴장되었습니다.');
-          location.href = window.location.pathname;
-          return;
-        }
-
-        if (prevPhase !== app.roomData.phase) {
-          app.selectedEnvIndex = null;
-        }
-
-        if (app.isHost && app.roomData.pendingHint && app.roomData.pendingHint.id !== app.processingPendingId) {
-          processPendingHintAsHost(app.roomData.pendingHint);
-        }
-
-        if (app.roomData.status === 'lobby') {
-          document.getElementById('lobby-screen').classList.remove('hidden');
-          document.getElementById('game-screen').classList.add('hidden');
-          renderLobby();
-        } else {
-          document.getElementById('lobby-screen').classList.add('hidden');
-          document.getElementById('game-screen').classList.remove('hidden');
-          renderGame();
+        try {
+          applyRoomSnapshot(snap.val());
+        } catch (err) {
+          console.error('화면 렌더링 오류:', err);
         }
       });
     }
@@ -1348,17 +1404,18 @@
     function renderLobby() {
       const d = app.roomData;
 
-      document.getElementById('lobby-topbar').classList.toggle('hidden', !app.isHost);
+      document.getElementById('lobby-room-code').textContent = app.roomCode;
+      document.getElementById('btn-copy-link').classList.toggle('hidden', !app.isHost);
+      document.getElementById('btn-lobby-settings').classList.toggle('hidden', !app.isHost);
       document.getElementById('lobby-qr-card').classList.toggle('hidden', !app.isHost);
       document.getElementById('lobby-main-grid').classList.toggle('student-view', !app.isHost);
 
       if (app.isHost) {
-        document.getElementById('lobby-room-code').textContent = app.roomCode;
         const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${app.roomCode}&db=${encodeURIComponent(app.dbUrl)}`;
         document.getElementById('lobby-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(inviteUrl)}`;
       }
 
-      document.getElementById('lobby-round-label').textContent = `${d.roundMultiplier}라운드`;
+      document.getElementById('lobby-round-label').textContent = `${d.roundMultiplier || 1}라운드`;
       const teams = getSortedTeams();
       document.getElementById('lobby-player-count').textContent = `${teams.length} / 6팀`;
 
@@ -1436,13 +1493,14 @@
     function renderGame() {
       const d = app.roomData;
       const teams = getSortedTeams();
+      if (teams.length === 0) return;
+
       const setterTeam = teams[d.setterIndex % teams.length];
       const amISetter = !app.isHost && setterTeam && setterTeam.id === app.myId;
 
       document.getElementById('top-btn-settings').classList.toggle('hidden', !app.isHost);
       document.getElementById('top-btn-leave').classList.toggle('hidden', !app.isHost);
 
-      // 1. 좌측: 모둠 목록 + 교사용 - / + 점수 버튼
       const rosterEl = document.getElementById('left-roster');
       rosterEl.innerHTML = '';
       teams.forEach((t) => {
@@ -1476,10 +1534,8 @@
       const currentHints = hintsArr.filter(h => h.attempt === d.attempt);
       const nonAutoCount = currentHints.filter(h => !h.isAutoReveal).length;
 
-      // 2. 중앙 보드 렌더링
       renderCenterBoard(d, setterTeam, amISetter, currentHints, nonAutoCount);
 
-      // 3. 우측 상단 상태 카드
       const secretValEl = document.getElementById('secret-box-val');
       if (!d.secretWord) {
         secretValEl.textContent = d.phase === 'select_word' && amISetter ? '고르는 중' : '?';
@@ -1515,7 +1571,6 @@
       renderRightActionBox(d, setterTeam, amISetter, nonAutoCount);
     }
 
-    // 중앙 보드: [봉투 선택] 또는 [상단 힌트 보드 + 중·하단 정답 입력창]
     function renderCenterBoard(d, setterTeam, amISetter, currentHints, nonAutoCount) {
       const container = document.getElementById('center-board-container');
 
@@ -1637,7 +1692,6 @@
       `;
     }
 
-    // 우측 하단 역할별 보조 제어 영역
     function renderRightActionBox(d, setterTeam, amISetter, nonAutoCount) {
       const box = document.getElementById('right-action-box');
       box.innerHTML = '';
